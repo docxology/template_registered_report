@@ -21,11 +21,11 @@ ledger, sensitivity findings, and adherence report in `output/reports/`.
 
 The manuscript uses the
 [docxology/template](https://github.com/docxology/template/tree/87704feae0a4490ef7dad9c931d268e8c30273c2)
-renderer. Install Git, uv, Pandoc, and XeLaTeX with the TeX Live packages listed
-in the [renderer guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/RUN_GUIDE.md).
-Install a version of
-[pandoc-crossref](https://github.com/lierdakil/pandoc-crossref/releases/tag/v0.3.17.0c)
-that matches Pandoc. The linked release matches Pandoc 3.1.11.1.
+renderer. Install Git, uv, [Pandoc 3.14](https://github.com/jgm/pandoc/releases/tag/3.14),
+and XeLaTeX with the TeX Live packages listed in the
+[renderer guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/RUN_GUIDE.md).
+Install [pandoc-crossref v0.3.26b](https://github.com/lierdakil/pandoc-crossref/releases/tag/v0.3.26b)
+built with Pandoc 3.14.
 
 From the standalone checkout's root, run:
 
