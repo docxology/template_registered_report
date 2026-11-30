@@ -29,7 +29,10 @@ standalone repository.
 3. Update the [manuscript config](manuscript/config.yaml) using the
    [fork defaults](manuscript/config.yaml.example), along with the
    [domain profile](../domain_profile.yaml) and [experiment plan](../experiment_plan.yaml).
-4. Run the [tests](README.md#setup-and-tests) and regenerate the
-   [review artifacts](rendering.md#regenerate-the-evidence) before interpreting results.
+4. Adapt the [review producer](../scripts/generate_review_artifacts.py) to
+   pass your executed outcomes, primary model, and recorded deviations to
+   [`build_review_packet`](../src/registered_report/protocol.py). Update the
+   [tests](README.md#setup-and-tests) for your study and run them before
+   interpreting the packet.
 
 Label exploratory analyses explicitly and link them to the deviation ledger.

@@ -16,6 +16,10 @@ The figure script executes the seeded permutation analysis, writes
 and writes `figure_registry.json` after all declared figures are available.
 The review script creates the frozen registration, review packet, deviation
 ledger, sensitivity findings, and adherence report in `output/reports/`.
+Its `--registration` option selects the plan. The execution record and
+deviation inputs come from the demonstration. The
+[standalone fork guide](standalone.md) explains how to supply your own
+execution evidence.
 
 ## Set up the pinned renderer
 
