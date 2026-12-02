@@ -7,10 +7,7 @@ The included data and results come from a seeded demonstration.
 - [Standalone fork guide](standalone.md)
 - [Evidence generation and manuscript rendering](rendering.md)
 - [Manuscript and section map](manuscript/README.md)
-- [Registration and claims fixtures](reference/data.md)
-- [Generation scripts](reference/scripts.md)
-- [Python implementation](reference/implementation.md)
-- [Test coverage](reference/tests.md)
+- [Reference](reference/README.md) for registration fixtures, generation scripts, the Python implementation, and tests
 - [Maintenance backlog](backlog.md)
 
 ## Setup and tests
