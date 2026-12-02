@@ -16,8 +16,8 @@ The included data and results come from a seeded demonstration.
 ## Setup and tests
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run
-these commands from the repository root. The project selects Python 3.14 via
-`.python-version`.
+these commands from the repository root. The development environment selects
+Python 3.15 via `.python-version`. The package requires Python 3.11 or newer.
 
 ```sh
 uv sync --locked --extra dev
