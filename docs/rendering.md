@@ -62,6 +62,7 @@ mkdir -p "$project_copy/output/web/figures"
 for plot in hypothesis_map analysis_dag permutation_result deviation_timeline; do
   cp "$project_copy/output/figures/$plot.png" "$project_copy/output/web/figures/"
 done
+cp "$project_copy/docs/manuscript/references.bib" "$project_copy/output/web/"
 uv run --no-sync python scripts/pipeline/stage_04_validate.py --project "$selector"
 ```
 
