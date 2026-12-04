@@ -57,6 +57,11 @@ uv run --no-sync python scripts/generate_review_artifacts.py
 cd "$renderer"
 uv sync --locked --no-dev --python 3.14
 uv run --no-sync python scripts/pipeline/stage_03_render.py --project "$selector"
+# The HTML refers to figures/ relative to each page in output/web/.
+mkdir -p "$project_copy/output/web/figures"
+for plot in hypothesis_map analysis_dag permutation_result deviation_timeline; do
+  cp "$project_copy/output/figures/$plot.png" "$project_copy/output/web/figures/"
+done
 uv run --no-sync python scripts/pipeline/stage_04_validate.py --project "$selector"
 ```
 
