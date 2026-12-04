@@ -57,12 +57,6 @@ uv run --no-sync python scripts/generate_review_artifacts.py
 cd "$renderer"
 uv sync --locked --no-dev --python 3.14
 uv run --no-sync python scripts/pipeline/stage_03_render.py --project "$selector"
-# The HTML refers to figures/ relative to each page in output/web/.
-mkdir -p "$project_copy/output/web/figures"
-for plot in hypothesis_map analysis_dag permutation_result deviation_timeline; do
-  cp "$project_copy/output/figures/$plot.png" "$project_copy/output/web/figures/"
-done
-cp "$project_copy/docs/manuscript/references.bib" "$project_copy/output/web/"
 uv run --no-sync python scripts/pipeline/stage_04_validate.py --project "$selector"
 ```
 
@@ -77,3 +71,21 @@ The stages write the combined PDF to `output/pdf/`, combined HTML to
 provenance reports to `output/reports/` in the detached project copy. Check
 the combined PDF and HTML for the ordered sections, formatted bibliography,
 and four figures.
+
+The fresh HTML loads its figures from `../figures/`. Keep `output/figures/`
+beside `output/web/` when moving the generated reader.
+
+## Maintain the tracked web snapshot
+
+The [tracked combined HTML](../output/web/index.html) loads figures from
+`figures/` and links to `references.bib`, both under `output/web/`. To
+update the assets for pages that use this layout, copy the generated plots
+and canonical bibliography alongside those pages.
+
+```sh
+mkdir -p "$project_copy/output/web/figures"
+for plot in hypothesis_map analysis_dag permutation_result deviation_timeline; do
+  cp "$project_copy/output/figures/$plot.png" "$project_copy/output/web/figures/"
+done
+cp "$project_copy/docs/manuscript/references.bib" "$project_copy/output/web/"
+```
