@@ -1,5 +1,7 @@
 # template_registered_report
 
+**Publication:** template_registered_report — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.21298892](https://doi.org/10.5281/zenodo.21298892) · [Cite this work](CITATION.cff)
+
 `template_registered_report` is a public exemplar for registered reports, preregistration, replication, and robustness-audit workflows. It makes the planned analysis, frozen hypothesis ledger, deviations, and post-run claims auditable.
 
 ![Preregistered analysis DAG linking frozen hypotheses, exclusion rules, planned tests, deviation tracking, and claim-boundary audit](output/figures/analysis_dag.png)
