@@ -1,39 +1,60 @@
-# Registered report documentation
+# docs/ — template_registered_report
 
-This exemplar demonstrates how to freeze a registered protocol, record
-deviations, and distinguish confirmatory findings from exploratory results.
-The included data and results come from a seeded demonstration.
+## What this repo is
 
-- [Standalone fork guide](standalone.md)
-- [Evidence generation and manuscript rendering](rendering.md)
-- [Manuscript and section map](manuscript/README.md)
-- [Reference](reference/README.md) for registration fixtures, generation scripts, the Python implementation, and tests
-- [Maintenance backlog](backlog.md)
+A public exemplar for **registered reports, preregistration, replication, and
+robustness-audit workflows**. It makes the planned analysis, frozen hypothesis
+ledger, deviations, and post-run claims auditable. This template demonstration
+locks a preregistration, validates its completeness, executes the registered
+analysis plan against deterministic demonstration data (seeded two-group
+dataset), and reports confirmatory and exploratory claims through an explicit
+deviation ledger. See the repo [`README.md`](../README.md) and
+`manuscript/00_abstract.md`.
 
-## Setup and tests
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run
-these commands from the repository root. The development environment selects
-Python 3.15 via `.python-version`. The package requires Python 3.11 or newer.
-
-```sh
-uv sync --locked --extra dev
-uv run --no-sync pytest tests --cov=src --cov-fail-under=90
-```
-
-## Configuration and artifacts
+## Directory map
 
 | Path | Role |
 | --- | --- |
-| [docs/manuscript/config.yaml](manuscript/config.yaml) | Render settings, authorship, and publication metadata |
-| [docs/manuscript/config.yaml.example](manuscript/config.yaml.example) | Starting metadata for forks |
-| [data/example_registration.json](../data/example_registration.json) | Preregistered hypotheses, outcomes, and analysis plan |
-| [data/claim_ledger.yaml](../data/claim_ledger.yaml) | Claim-to-evidence mapping |
-| [domain_profile.yaml](../domain_profile.yaml) and [experiment_plan.yaml](../experiment_plan.yaml) | Template domain and experiment settings |
-| [output/](../output/) | Committed reproducibility snapshot with generated evidence and rendered artifacts |
+| `src/registered_report/` | Preregistration schema/lock, protocol validation, registered analysis, deviation ledger, robustness audit, and figure-data modules |
+| `scripts/` | Thin orchestrators: `generate_figures.py`, `generate_review_artifacts.py` |
+| `tests/` | Zero-mock tests incl. the demonstration study and protocol checks |
+| `manuscript/` | `00_abstract.md` … `99_references.md`, config, references, `figures/` |
+| `data/` | Preregistration fixture registration (`example_registration.json`), claim ledger, and fixture docs |
+| `output/` | Generated figures and review artifacts (never hand-edited) |
 
-The validator freezes plans with a deterministic hash, checks required sections,
-and compares executed analyses with registered outcomes. Registration schema v2
-migrates the earlier fixture without inventing missing values. The review packet
-records ethics and stage metadata, sensitivity checks, confirmatory and
-exploratory outcomes, and the receipt requirements for owner-gated publication.
+## How to run / test
+
+From the template monorepo root:
+
+```bash
+uv run python scripts/pipeline/stage_01_test.py --project templates/template_registered_report --project-only
+uv run pytest projects/templates/template_registered_report/tests \
+    --cov=projects/templates/template_registered_report/src --cov-fail-under=90
+```
+
+Project scripts, still invoked below from the **monorepo root** (see `scripts/README.md`):
+
+```bash
+uv run python projects/templates/template_registered_report/scripts/generate_figures.py
+uv run python projects/templates/template_registered_report/scripts/generate_review_artifacts.py
+```
+
+In a prepared standalone checkout, the actual local entry points are
+`python scripts/generate_figures.py` and
+`python scripts/generate_review_artifacts.py`, with
+`python -I -m pytest tests/ --cov=src --cov-fail-under=90` for the full suite.
+See [`README.md`](../README.md#standalone-project-commands) for genuine SDK/dev
+preparation and the still-unchecked `RR-STANDALONE-FIGURES-1` acceptance
+obligation; no vendored fallback or monorepo ancestor is the declared SDK.
+
+Forks: copy `manuscript/config.yaml.example` to `manuscript/config.yaml` and
+keep template-integrity checks green (per repo README).
+
+## Documentation in this tree
+
+- [`AGENTS.md`](AGENTS.md) — agent-facing layout and conventions.
+
+## Status
+
+Publication-track exemplar: `manuscript/` is complete and gate-guarded; this
+docs/ tree was added by the docs-audit pass of 2026-08-29.
