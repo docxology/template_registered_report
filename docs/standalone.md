@@ -32,7 +32,7 @@ standalone repository.
 4. Adapt the [review producer](../scripts/generate_review_artifacts.py) to
    pass your executed outcomes, primary model, and recorded deviations to
    [`build_review_packet`](../src/registered_report/protocol.py). Update the
-   [tests](README.md#setup-and-tests) for your study and run them before
+   [standalone tests](../README.md#standalone-project-commands) for your study and run them before
    interpreting the packet.
 
 Label exploratory analyses explicitly and link them to the deviation ledger.

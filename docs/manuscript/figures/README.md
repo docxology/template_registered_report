@@ -14,13 +14,14 @@ functions in `src/registered_report/` — the figure-data helpers in
 - `permutation_result.png` — seeded permutation null distribution and observed
   difference for the demonstration study (`fig:permutation_result`).
 
-Regenerate from the repository root:
+To intentionally update these tracked reference images, run the producer
+from a [prepared standalone checkout](../../../README.md#standalone-project-commands):
 
 ```bash
-MPLBACKEND=Agg uv run python \
-    projects/templates/template_registered_report/scripts/generate_figures.py
+MPLBACKEND=Agg .venv/bin/python scripts/generate_figures.py \
+    --figures-dir docs/manuscript/figures
 ```
 
-These figures are embedded directly by the manuscript sections under
-`manuscript/`. Do not hand-edit the PNGs; change the source functions or the
-registration fixture and regenerate.
+The manuscript sections reference the registered figure labels. The normal
+producer writes the rendered PNGs and registry under `output/figures/`.
+Change the source functions or registration fixture and regenerate the PNGs.
