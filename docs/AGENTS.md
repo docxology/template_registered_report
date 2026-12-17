@@ -14,8 +14,9 @@ verifier-hardening rules follow the monorepo's
 - `scripts/` — thin orchestrators only; business logic belongs in `src/`.
 - `tests/` — zero-mock suite (`test_protocol.py`, `test_demo_study.py`,
   `test_figures.py`, and script tests for both orchestrators).
-- `manuscript/` — `manuscript/AGENTS.md` (if present) plus section README
-  govern that tree's token/figure/bibliography rules.
+- [Manuscript](manuscript/README.md) and [its instructions](manuscript/AGENTS.md) govern that tree.
+- [API](api/README.md) documents the package exports, script arguments, and
+  Template integration.
 
 ## Conventions observed in this repo
 
