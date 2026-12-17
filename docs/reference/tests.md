@@ -23,4 +23,9 @@ Real-data, no-mock tests cover the following:
   entry point, checks parity with direct library computation, and exercises a
   missing-registration failure.
 
-See [setup and tests](../README.md#setup-and-tests) for the coverage command.
+See [standalone setup and tests](../../README.md#standalone-project-commands) for the coverage command.
+
+The suite uses the SDK to resolve the tracked manuscript in both repository
+layouts. Figure integration tests retain the resolved path in their temporary
+project copies. The resolver tests cover root layout precedence, the exported
+layout, and failure when the required manuscript is absent.

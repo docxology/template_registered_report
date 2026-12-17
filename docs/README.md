@@ -9,7 +9,7 @@ locks a preregistration, validates its completeness, executes the registered
 analysis plan against deterministic demonstration data (seeded two-group
 dataset), and reports confirmatory and exploratory claims through an explicit
 deviation ledger. See the repo [`README.md`](../README.md) and
-`manuscript/00_abstract.md`.
+[the manuscript abstract](manuscript/00_abstract.md).
 
 ## Directory map
 
@@ -18,7 +18,7 @@ deviation ledger. See the repo [`README.md`](../README.md) and
 | `src/registered_report/` | Preregistration schema/lock, protocol validation, registered analysis, deviation ledger, robustness audit, and figure-data modules |
 | `scripts/` | Thin orchestrators: `generate_figures.py`, `generate_review_artifacts.py` |
 | `tests/` | Zero-mock tests incl. the demonstration study and protocol checks |
-| `manuscript/` | `00_abstract.md` … `99_references.md`, config, references, `figures/` |
+| `docs/manuscript/` | `00_abstract.md` … `99_references.md`, config, references, `figures/` |
 | `data/` | Preregistration fixture registration (`example_registration.json`), claim ledger, and fixture docs |
 | `output/` | Generated figures and review artifacts (never hand-edited) |
 
@@ -44,17 +44,16 @@ In a prepared standalone checkout, the actual local entry points are
 `python scripts/generate_review_artifacts.py`, with
 `python -I -m pytest tests/ --cov=src --cov-fail-under=90` for the full suite.
 See [`README.md`](../README.md#standalone-project-commands) for genuine SDK/dev
-preparation and the still-unchecked `RR-STANDALONE-FIGURES-1` acceptance
-obligation; no vendored fallback or monorepo ancestor is the declared SDK.
+preparation and the separate `RR-STANDALONE-FIGURES-1` acceptance
+obligation. The full suite uses the SDK to locate the tracked manuscript.
 
-Forks: copy `manuscript/config.yaml.example` to `manuscript/config.yaml` and
-keep template-integrity checks green (per repo README).
+For forks, start with the [standalone guide](standalone.md) and
+[manuscript configuration example](manuscript/config.yaml.example).
 
 ## Documentation in this tree
 
-- [`AGENTS.md`](AGENTS.md) — agent-facing layout and conventions.
-
-## Status
-
-Publication-track exemplar: `manuscript/` is complete and gate-guarded; this
-docs/ tree was added by the docs-audit pass of 2026-08-29.
+- [Documentation instructions](AGENTS.md)
+- [API and script interfaces](api/README.md)
+- [Reference guides](reference/README.md)
+- [Manuscript and source figures](manuscript/README.md)
+- [Generate evidence and render](rendering.md)
