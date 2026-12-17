@@ -2,18 +2,20 @@
 
 ## Regenerate the evidence
 
-From the standalone project root, run these commands to regenerate evidence in place. The project environment selects Python 3.15 via `.python-version`. To build the manuscript without changing your checkout, use the detached copy in the next section.
+From the standalone project root, prepare the genuine
+[`research-project-template==5.2.0` SDK wheel and dev environment](../README.md#standalone-project-commands).
+Run the producers with that environment:
 
 ```sh
-uv sync --locked --extra dev
-MPLBACKEND=Agg uv run --no-sync python scripts/generate_figures.py
-uv run --no-sync python scripts/generate_review_artifacts.py
+MPLBACKEND=Agg .venv/bin/python scripts/generate_figures.py
+.venv/bin/python scripts/generate_review_artifacts.py
 ```
 
 The figure script executes the seeded permutation analysis, writes
-`output/data/demo_analysis.json`, and generates four PNGs in
-`docs/manuscript/figures/`. It mirrors those PNGs into `output/figures/`
-and writes `figure_registry.json` after all declared figures are available.
+`output/data/demo_analysis.json`, and generates four PNGs under
+`output/figures/`. It writes the figure registry there after all declared
+figures are available. To intentionally regenerate the committed reference
+images, pass `--figures-dir docs/manuscript/figures`.
 The review script creates the frozen registration, review packet, deviation
 ledger, sensitivity findings, and adherence report in `output/reports/`.
 Its `--registration` option selects the plan. The execution record and
@@ -32,8 +34,13 @@ Install [pandoc-crossref v0.3.26b](https://github.com/lierdakil/pandoc-crossref/
 built with Pandoc 3.14.
 
 From a committed standalone checkout, create a detached copy inside the
-renderer. Regenerate the evidence using the project's Python 3.15 environment
-and run Template from its separate Python 3.14 environment.
+renderer. At the pinned revision, the renderer root provides the required
+SDK 5.2.0. The project's locked editable dependency resolves three levels
+up from the detached project's path. Regenerate the evidence using the
+project's Python 3.15 environment and run Template from its separate Python
+3.14 environment. The nesting here qualifies the render setup. The
+[standalone acceptance obligation](../README.md#standalone-project-commands)
+calls for separate wheel-based evidence from an independent checkout.
 
 ```sh
 set -eu
