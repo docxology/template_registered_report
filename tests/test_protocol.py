@@ -384,7 +384,7 @@ def test_registration_validation_covers_empty_and_malformed_sections() -> None:
     assert "bad_outcome" in malformed_codes
 
 
-def test_sensitivity_table_prose_matches_registered_analyses() -> None:
+def test_sensitivity_table_prose_matches_registered_analyses(manuscript_dir: Path) -> None:
     frozen = freeze_registration(load_registration())
     rows = cast("list[dict[str, Any]]", frozen.get("sensitivity_analyses", []))
     assert rows  # the fixture ships a registered sensitivity row
@@ -392,7 +392,7 @@ def test_sensitivity_table_prose_matches_registered_analyses() -> None:
     findings = validate_sensitivity_table(frozen, rows)
     assert findings == ()
 
-    text = (PROJECT_ROOT / "manuscript" / "04_results.md").read_text(encoding="utf-8")
+    text = (manuscript_dir / "04_results.md").read_text(encoding="utf-8")
     normalized = " ".join(text.split())
     for row in rows:
         assert str(row["name"]) in normalized
@@ -402,7 +402,7 @@ def test_sensitivity_table_prose_matches_registered_analyses() -> None:
     assert "no findings" in normalized
 
 
-def test_deviation_ledger_prose_matches_live_ledger() -> None:
+def test_deviation_ledger_prose_matches_live_ledger(manuscript_dir: Path) -> None:
     frozen = freeze_registration(load_registration())
     executed = {"outcomes": ["primary_score", "secondary_score"], "primary_model": "linear_model"}
     deviations = [
@@ -412,7 +412,7 @@ def test_deviation_ledger_prose_matches_live_ledger() -> None:
 
     ledger = build_deviation_ledger(frozen, executed, deviations)
     report = compare_analysis_to_registration(frozen, executed, deviations)
-    text = (PROJECT_ROOT / "manuscript" / "05_deviations.md").read_text(encoding="utf-8")
+    text = (manuscript_dir / "05_deviations.md").read_text(encoding="utf-8")
 
     assert f"{report.integrity_score:.1f}" in text
     assert f"{report.integrity_score:.1f}" == "0.9"
