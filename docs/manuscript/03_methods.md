@@ -17,8 +17,8 @@ exclusively, preserves an identical existing record, and refuses replacement
 of changed frozen intent or writes through symlinked paths.
 `validate_registration` then checks that `title`, `version`, `hypotheses`,
 `outcomes`, `exclusion_rules`, and `analysis_plan` are present; that each
-hypothesis has a unique `id` and a `claim`; that each outcome names a `measure`
-and `analysis`; and that `analysis_plan.primary_model` is set. A missing
+hypothesis has a unique `id` and a `claim`; that each outcome supplies `name`,
+`measure`, and `analysis`; and that `analysis_plan.primary_model` is set. A missing
 `seed`, stage, or ethics-review record produces a warning. Validation of the
 demonstration registration returns no findings.
 
