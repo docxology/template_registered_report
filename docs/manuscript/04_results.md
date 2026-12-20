@@ -32,7 +32,7 @@ as extreme, so the add-one-corrected p-value is `0.0005`, below the preregistere
 [@fig:permutation_result] shows the observed statistic against the null it was
 tested against.
 
-![Registered permutation test on the deterministic demonstration data, rendered by `plot_permutation_result` from `permutation_null_distribution` and `run_permutation_test`. The histogram is the label-permutation null distribution of the treatment-minus-control mean difference (`2000` seeded shuffles); the solid red line marks the observed difference of `1.003` and the dotted line its mirror image. The annotation reports `n = 24` per group, `0` shuffles at least as extreme, a two-sided p-value of `0.0005`, and `alpha = 0.05`. The observed statistic sits outside the entire null, which is why the primary confirmatory claim holds.](figures/permutation_result.png){#fig:permutation_result}
+![Registered permutation test on the deterministic demonstration data, rendered by `plot_permutation_result` from `permutation_null_distribution` and `run_permutation_test`. The histogram is the label-permutation null distribution of the treatment-minus-control mean difference (`2000` seeded shuffles); the solid red line marks the observed difference of `1.003` and the dotted line its mirror image. The annotation reports `n = 24` per group, `0` shuffles at least as extreme, a two-sided p-value of `0.0005`, and `alpha = 0.05`. The simulated outcome meets the fixture’s confirmatory decision rule.](figures/permutation_result.png){#fig:permutation_result}
 
 ## Claim boundary
 
