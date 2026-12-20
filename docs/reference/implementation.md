@@ -5,6 +5,9 @@ Three modules:
 - `protocol.py` — freezes preregistration plans under a content hash, validates
   stage/ethics metadata and required sections, builds deviation ledgers and
   review packets, and separates confirmatory from exploratory analyses.
+  `build_publication_receipt` checks the supplied owner-approval fields and
+  artifact digest. It creates a local receipt without contacting a publisher.
+  See the [export contract](../api/README.md#freeze-and-review-a-registration).
 - `demo_study.py` — deterministic, dependency-free demonstration study
   (no real data): seeded two-group data synthesis, a two-sided
   label-permutation test, a plan-driven `run_registered_analysis` binding, and
