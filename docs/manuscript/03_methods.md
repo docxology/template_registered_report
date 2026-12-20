@@ -1,9 +1,9 @@
 # Methods and analysis plan {#sec:methods}
 
-The demonstration freezes a registration, checks its contents, generates
-synthetic measurements, and executes the demonstration analysis. The review then
-compares the execution with the plan and interprets the confirmatory outcome.
-[@fig:analysis_dag] shows the intended workflow.
+[@fig:analysis_dag] shows the intended order for a registered report. The
+figure command freezes the supplied registration and runs the synthetic
+analysis. A separate review command validates the registration as part of its
+comparison with the demonstration execution record.
 
 ![Registered-report analysis workflow, rendered from `analysis_plan_stages()` in `src/registered_report/demo_study.py`. The four blue stages — freeze registration, validate completeness, collect/simulate data, and execute the registered analysis — lock before results are revealed (dashed boundary). The two purple stages — compare to plan and build the deviation ledger, then interpret confirmatory claims — run only afterwards. The `locks_before_results` flag controls grouping in this diagram.](figures/analysis_dag.png){#fig:analysis_dag}
 

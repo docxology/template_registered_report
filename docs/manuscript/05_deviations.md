@@ -11,10 +11,10 @@ accept any deviation whose `rationale` is empty.
 
 ## Demonstration deviations
 
-To exercise the machinery, the demonstration executes a deliberately
-plan-divergent analysis: it adds a `secondary_score` endpoint and swaps the
-registered `permutation_test` for a `linear_model`, each accompanied by a
-rationale. The resulting ledger is:
+The review example supplies a deliberately divergent execution record. It
+names a `secondary_score` endpoint and a `linear_model` in place of the
+registered `permutation_test`, with a rationale for each departure. The review
+command compares this record with the frozen plan to build the ledger:
 
 | Order | Kind | Target | Registered | Documented | Severity |
 | --- | --- | --- | --- | --- | --- |
