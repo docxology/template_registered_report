@@ -83,8 +83,17 @@ _Status legend: ✅ published (durable identifier recorded in `config.yaml`) · 
 The generated status note uses the bundled Template path
 `manuscript/config.yaml`. In this standalone export the canonical file is
 [`docs/manuscript/config.yaml`](docs/manuscript/config.yaml). When running the
-status command from Template for an independent checkout, pass the absolute
-path to that project root as the selector.
+status command from the pinned Template checkout, give it the absolute path
+to the standalone project root and the explicit config path. The command
+below prints the generated status.
+
+```bash
+report_root="/absolute/path/to/template_registered_report"
+uv run --no-sync python -m infrastructure.publishing.status_report \
+  --project "$report_root" --config "$report_root/docs/manuscript/config.yaml"
+```
+
+Add `--write` to update the generated block in the standalone README.
 
 The canonical renderer is https://github.com/docxology/template with `--project templates/template_registered_report` for the bundled exemplar. The [pinned render guide](docs/rendering.md) shows how to validate a standalone revision. Rendered outputs are disposable; source-owned registration files, deviation ledgers, and validation reports are the durable method artifacts.
 
