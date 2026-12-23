@@ -2,12 +2,9 @@
 
 `template_registered_report` is a public exemplar for registered reports, preregistration, replication, and robustness-audit workflows. It makes the planned analysis, frozen hypothesis ledger, deviations, and post-run claims auditable.
 
-![Preregistered analysis DAG linking frozen hypotheses, exclusion rules, planned tests, deviation tracking, and claim-boundary audit](docs/manuscript/figures/analysis_dag.png)
+![Preregistered analysis DAG linking frozen hypotheses, exclusion rules, planned tests, deviation tracking, and claim-boundary audit](output/figures/analysis_dag.png)
 
-The diagram is a retained manuscript reference image. The generation commands
-below produce the analysis figures for the checkout being tested.
-
-Run via the template monorepo from the repository root with `uv run python scripts/pipeline/stage_01_test.py --project templates/template_registered_report --project-only`. For a standalone fork, use the [configuration example](docs/manuscript/config.yaml.example) as the basis for [manuscript configuration](docs/manuscript/config.yaml).
+Run via the template monorepo from the repository root with `uv run python scripts/pipeline/stage_01_test.py --project templates/template_registered_report --project-only`. Copy `manuscript/config.yaml.example` to `manuscript/config.yaml` in forks and keep template integrity checks green.
 
 ### Standalone project commands
 
@@ -19,15 +16,11 @@ an intended candidate version is published on PyPI.
 ```bash
 : "${TEMPLATE_SDK_WHEEL:?Set the absolute path to the genuine matching SDK wheel}"
 uv venv --python 3.14 .venv
-uv pip install --no-sources --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
+uv pip install --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
 .venv/bin/python -I -m pytest tests/ --cov=src --cov-fail-under=90
 MPLBACKEND=Agg .venv/bin/python scripts/generate_figures.py
 .venv/bin/python scripts/generate_review_artifacts.py
 ```
-
-The `--no-sources` flag makes uv install the SDK from the supplied wheel.
-The full suite resolves the tracked manuscript through the SDK. It uses
-`docs/manuscript/` in the public export and `manuscript/` in the monorepo.
 
 The documented four-figure/data/registry outcome still requires the explicit
 standalone receipt in [`RR-STANDALONE-FIGURES-1`](TODO.md#workflowz-review--2026-11-10-retained-acceptance-obligation);
@@ -80,42 +73,21 @@ _Keywords: registered report, preregistration, replication, deviation ledger._
 _Status legend: ✅ published (durable identifier recorded in `config.yaml`) · 🔵 reserved (identifier reserved but not yet registered by final publication) · 📚 historical reference (last published release; not intended-version publication evidence) · ⚪ available (adapter implemented and locally verifiable) · 🟡 planned. This block is generated. To update it, edit `manuscript/config.yaml`. From the `docxology/template` checkout, run `uv run python -m infrastructure.publishing.status_report --project "/path/to/project" --write`. Replace `/path/to/project` with the absolute path to the standalone checkout or a directory relative to Template, such as `projects/templates/<name>` for a bundled project._
 <!-- PUBLISHING-STATUS:END -->
 
-The generated status note uses the bundled Template path
-`manuscript/config.yaml`. In this standalone export the canonical file is
-[`docs/manuscript/config.yaml`](docs/manuscript/config.yaml). When running the
-status command from the pinned Template checkout, give it the absolute path
-to the standalone project root and the explicit config path. The command
-below prints the generated status.
-
-```bash
-report_root="/absolute/path/to/template_registered_report"
-uv run --no-sync python -m infrastructure.publishing.status_report \
-  --project "$report_root" --config "$report_root/docs/manuscript/config.yaml"
-```
-
-Add `--write` to update the generated block in the standalone README.
-
-The canonical renderer is https://github.com/docxology/template with `--project templates/template_registered_report` for the bundled exemplar. The [pinned render guide](docs/rendering.md) shows how to validate a standalone revision. Rendered outputs are disposable; source-owned registration files, deviation ledgers, and validation reports are the durable method artifacts.
+The canonical renderer is https://github.com/docxology/template with `--project templates/template_registered_report`. Rendered outputs are disposable; source-owned registration files, deviation ledgers, and validation reports are the durable method artifacts.
 
 ## Manuscript, figures, and demonstration study
 
-The manuscript under [`docs/manuscript/`](docs/manuscript/README.md) is a full
+The manuscript under [`manuscript/`](manuscript/README.md) is a full
 registered-report structure — abstract, introduction, preregistered hypothesis
 (H1), methods/analysis plan, results, deviation register, discussion, and
-references. The data are a deterministic teaching demonstration. The frozen
-registration fixture supplies the plan values, and the two scripts use the
-tested code in `src/registered_report/` to produce the demonstration results.
-
-- `scripts/generate_figures.py` writes the four generated figures and their
-  registry under `output/figures/` and the demonstration analysis JSON under
-  `output/data/`. Pass `--figures-dir docs/manuscript/figures` explicitly from
-  the standalone project root to regenerate the
-  [tracked reference images](docs/manuscript/figures/README.md).
-- `scripts/generate_review_artifacts.py` writes the frozen registration,
-  adherence score, deviation ledger, sensitivity findings, and review packet
-  under `output/reports/`.
-
-From the **monorepo root**:
+references. It is a **template with deterministic demonstration data**, not an
+empirical study. Every number in the prose is produced by the tested code in
+`src/registered_report/` and regenerated by `scripts/generate_figures.py`.
+Ordinary generation writes the four figures and their registry under
+`output/figures/`, plus executed demonstration data under `output/data/`.
+The authored reference images in [`manuscript/figures/`](manuscript/figures/README.md)
+are a separate explicit regeneration target (`--figures-dir`), not an implicit
+Source write by the normal command. From the **monorepo root**:
 
 ```bash
 MPLBACKEND=Agg uv run python projects/templates/template_registered_report/scripts/generate_figures.py
@@ -123,7 +95,7 @@ MPLBACKEND=Agg uv run python projects/templates/template_registered_report/scrip
 
 ## Configuration
 
-Primary configuration lives in [`docs/manuscript/config.yaml`](docs/manuscript/config.yaml). Use the [configuration example](docs/manuscript/config.yaml.example) and [registration fixture](data/example_registration.json) when preparing a fork. The [documentation index](docs/README.md) links the [API guide](docs/api/README.md) and native checks.
+Primary configuration lives in `manuscript/config.yaml`; forkable defaults live in `manuscript/config.yaml.example`. Example registration content lives in `data/example_registration.json`.
 
 ## Tests
 
@@ -148,7 +120,7 @@ Use the template monorepo's `scripts/audit/copy_exemplar.py` ([docxology/templat
 
 ## Optional hardening
 
-Template's [functional CI and hardening](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/development/ci.md) describes
-its wheel, focused behavior, and additional acceptance lanes. For a standalone
-checkout, use the project checks above and retain independent review evidence
-for registered intent and deviations.
+Default CI builds this template's wheel and runs focused behavioral tests. Further
+hardening can add preregistered intent preservation, deviation reporting and independent review. The complete suites and native/provider acceptance remain opt-in;
+see [functional CI and hardening](../../../docs/development/ci.md) for commands
+and the evidence each lane establishes.

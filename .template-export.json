@@ -33,7 +33,7 @@
     "docs/manuscript/99_references.md": "5cba1019cd25152ad7b0c3b70b02e17658b4e5f37afc2b703ee2bffe0cca38f8",
     "docs/manuscript/AGENTS.md": "59a5f57fb70ee8916fae83923bfce13ec98dd44978839ac0591b5b6bef8fc7b5",
     "docs/manuscript/README.md": "59a83932d92ce4caabd3f88edd5c07a05df3179aba741063b54be6f3bacd4751",
-    "docs/manuscript/config.yaml": "c7c85fc855092c054341923ba4981109ca9ecb28bf5c7fcbbbb7af059297c846",
+    "docs/manuscript/config.yaml": "216eecac0c385cedffd0240897df46b793ad6934c5f94242db1b21580d344abc",
     "docs/manuscript/config.yaml.example": "c355347a95d9fa153ad7b5d8bada57988959d0c83e23cdb02d0998d681c2ffef",
     "docs/manuscript/figures/AGENTS.md": "dc17c1c00e35ccdca7ba7b18f8c0528ac917ef20b06f578b765ef3979eced7aa",
     "docs/manuscript/figures/README.md": "221802ce426930836262e4e378140c3c51de43f217a7ace46ec648533c2d35f3",
@@ -45,7 +45,7 @@
     "docs/manuscript/references.bib": "d1171801c6748d96b60af52bc0cbcea95f6a2a96982ae96dc64dd2ba5cb8d51b",
     "domain_profile.yaml": "492538b8d00d2987433166d43bb01b51adcc5d9c21740805288a108cda73a51c",
     "experiment_plan.yaml": "174872c09a442033e7b0f6326e175578280eff918ef050f367119c64a93dc4ee",
-    "pyproject.toml": "4596e2acadac3b7e744afc292062b59c777ed5661b9075508540b3e61a4e567d",
+    "pyproject.toml": "aaf6f28d12d2829cf3db4fdea2a64dedb0605fc217e731cbcccaf2b2cecbfeda",
     "scripts/AGENTS.md": "0bf36755509429c13db04f7db24bbcb87af2b4c57e6e19509c79a72d9bf3797e",
     "scripts/README.md": "7a1b2bf3fadd034523bd174baf10796849e00a6195961d1ca5d3182010f2d50b",
     "scripts/generate_figures.py": "36dc7f42a977b1bfc5acea701483cbe968b178dfa60064ed76e820f656a7310f",
@@ -67,11 +67,11 @@
     "tests/test_generate_figures_script.py": "fa5829894b02ca36571f653eaab6ea50f36d38e233faddc36ba6b7a302baddf5",
     "tests/test_generate_review_artifacts_script.py": "ee4d81958f1910a88a0aff28bd6ed46293e2124d8410112a6135fc02129f6963",
     "tests/test_protocol.py": "20f7c50914f8574db64c3736839f84a911e150e7875276e57b4fd2a448e6ea0f",
-    "uv.lock": "2fd151fdfc3e8a58918bd7a933c37ff21c13d47811b62b22cb4ac3f59186d6bb"
+    "uv.lock": "31ca5cb12fc6e1848f2f48e6adee08c90189ae22ccd5219914229914f1ead17d"
   },
-  "infrastructure_version": "5.2.0",
+  "infrastructure_version": "5.3.0",
   "resource_dependencies": [],
   "schema_version": 2,
-  "source_commit": "5f6566160ed5787b91a20fab984d31ce1366a8ee",
+  "source_commit": "3dd13aa7c31f50c23f5b01c6db6ea01d03c2eb16",
   "source_project": "templates/template_registered_report"
 }

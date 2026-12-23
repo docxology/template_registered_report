@@ -56,22 +56,20 @@ def _load_script_module(script: Path = SCRIPT) -> ModuleType:
     return module
 
 
-def _copy_project_inputs(tmp_path: Path, manuscript_dir: Path) -> tuple[Path, Path]:
+def _copy_project_inputs(tmp_path: Path) -> tuple[Path, Path]:
     project = tmp_path / "project"
     shutil.copytree(PROJECT_ROOT / "data", project / "data")
-    copied_manuscript = project / manuscript_dir.relative_to(PROJECT_ROOT)
-    shutil.copytree(manuscript_dir, copied_manuscript)
-    return project, copied_manuscript
+    shutil.copytree(PROJECT_ROOT / "manuscript", project / "manuscript")
+    return project, project / "data" / "example_registration.json"
 
 
-def test_generate_assets_writes_validator_compatible_registry(tmp_path: Path, manuscript_dir: Path) -> None:
+def test_generate_assets_writes_validator_compatible_registry(tmp_path: Path) -> None:
     module = _load_script_module()
-    project, copied_manuscript = _copy_project_inputs(tmp_path, manuscript_dir)
-    registration = project / "data" / "example_registration.json"
+    project, registration = _copy_project_inputs(tmp_path)
 
     written, summary = module.generate_assets(
         registration,
-        copied_manuscript / "figures",
+        project / "manuscript" / "figures",
         project / "output" / "figures",
         project / "output" / "data",
     )
@@ -93,7 +91,7 @@ def test_generate_assets_writes_validator_compatible_registry(tmp_path: Path, ma
     assert f"p={summary['p_value']:.4f}" in permutation_alt
     ok, issues = _validate_registry(
         registry,
-        copied_manuscript,
+        project / "manuscript",
         require_accessibility=True,
     )
     assert ok, issues
@@ -141,10 +139,9 @@ def test_accessibility_and_plot_fail_on_inconsistent_analysis_summary(tmp_path: 
     assert not (tmp_path / "must-not-render.png").exists()
 
 
-def test_incomplete_render_set_cannot_publish_registry(tmp_path: Path, manuscript_dir: Path) -> None:
+def test_incomplete_render_set_cannot_publish_registry(tmp_path: Path) -> None:
     module = _load_script_module()
-    project, _ = _copy_project_inputs(tmp_path, manuscript_dir)
-    registration_path = project / "data" / "example_registration.json"
+    project, registration_path = _copy_project_inputs(tmp_path)
     registration = cast(
         "dict[str, Any]",
         json.loads(registration_path.read_text(encoding="utf-8")),
@@ -161,13 +158,12 @@ def test_incomplete_render_set_cannot_publish_registry(tmp_path: Path, manuscrip
     assert not output.exists()
 
 
-def test_validator_rejects_deleted_registered_figure(tmp_path: Path, manuscript_dir: Path) -> None:
+def test_validator_rejects_deleted_registered_figure(tmp_path: Path) -> None:
     module = _load_script_module()
-    project, copied_manuscript = _copy_project_inputs(tmp_path, manuscript_dir)
-    registration = project / "data" / "example_registration.json"
+    project, registration = _copy_project_inputs(tmp_path)
     module.generate_assets(
         registration,
-        copied_manuscript / "figures",
+        project / "manuscript" / "figures",
         project / "output" / "figures",
         project / "output" / "data",
     )
@@ -175,16 +171,15 @@ def test_validator_rejects_deleted_registered_figure(tmp_path: Path, manuscript_
 
     ok, issues = _validate_registry(
         project / "output" / "figures" / "figure_registry.json",
-        copied_manuscript,
+        project / "manuscript",
     )
 
     assert not ok
     assert issues == ["Registered generated figure file is missing for fig:deviation_timeline: deviation_timeline.png"]
 
 
-def test_default_generation_preserves_manuscript_sources_and_publishes_real_figures(tmp_path: Path, manuscript_dir: Path) -> None:
-    project, copied_manuscript = _copy_project_inputs(tmp_path, manuscript_dir)
-    registration = project / "data" / "example_registration.json"
+def test_default_generation_preserves_manuscript_sources_and_publishes_real_figures(tmp_path: Path) -> None:
+    project, registration = _copy_project_inputs(tmp_path)
     scripts = project / "scripts"
     scripts.mkdir()
     copied_script = scripts / SCRIPT.name
@@ -194,7 +189,7 @@ def test_default_generation_preserves_manuscript_sources_and_publishes_real_figu
 
     # The copied committed PNGs and registration are admitted input bytes. A
     # normal producer may publish actual current figures only under output/.
-    sources = [registration, *sorted(copied_manuscript.rglob("*"))]
+    sources = [registration, *sorted((project / "manuscript").rglob("*"))]
     sources = [path for path in sources if path.is_file()]
     before = {
         path.relative_to(project): (
@@ -238,7 +233,7 @@ def test_default_generation_preserves_manuscript_sources_and_publishes_real_figu
     for filename in ("hypothesis_map.png", "analysis_dag.png", "deviation_timeline.png", "permutation_result.png"):
         assert (output / "figures" / filename).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     registry = output / "figures" / "figure_registry.json"
-    ok, issues = _validate_registry(registry, copied_manuscript, require_accessibility=True)
+    ok, issues = _validate_registry(registry, project / "manuscript", require_accessibility=True)
     assert ok, issues
     assert len(json.loads(registry.read_text())["figures"]) == 4
     summary = json.loads((output / "data" / "demo_analysis.json").read_text())

@@ -13,8 +13,6 @@ from registered_report import (
     deviation_timeline,
     freeze_registration,
 )
-from .manuscript_fixtures import require_manuscript_dir
-
 from registered_report.demo_study import (
     analysis_plan_stages,
     generate_demo_dataset,
@@ -199,7 +197,7 @@ class TestManuscriptProseMatchesLiveAnalysis:
     the committed prose still quotes its numbers.
     """
 
-    def test_primary_outcome_numbers_match_committed_manuscript_prose(self, manuscript_dir: Path) -> None:
+    def test_primary_outcome_numbers_match_committed_manuscript_prose(self) -> None:
         frozen = freeze_registration(load_registration())
         summary = run_registered_analysis(frozen)
 
@@ -209,31 +207,10 @@ class TestManuscriptProseMatchesLiveAnalysis:
         n_extreme_str = str(summary["n_at_least_as_extreme"])
 
         for relative_path, expected_tokens in {
-            "00_abstract.md": (difference_str, p_value_str),
-            "04_results.md": (p_value_str, difference_str, n_permutations_str, n_extreme_str),
-            "06_discussion.md": (difference_str, p_value_str),
+            "manuscript/00_abstract.md": (difference_str, p_value_str),
+            "manuscript/04_results.md": (p_value_str, difference_str, n_permutations_str, n_extreme_str),
+            "manuscript/06_discussion.md": (difference_str, p_value_str),
         }.items():
-            text = (manuscript_dir / relative_path).read_text(encoding="utf-8")
+            text = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
             for token in expected_tokens:
                 assert token in text, f"{relative_path} no longer quotes live value {token!r}"
-
-
-def test_manuscript_lookup_prefers_canonical_and_uses_populated_export(tmp_path: Path) -> None:
-    canonical = tmp_path / "manuscript"
-    canonical.mkdir()
-    (canonical / "config.yaml").write_text("render: {}\n", encoding="utf-8")
-    exported = tmp_path / "docs" / "manuscript"
-    exported.mkdir(parents=True)
-    (exported / "00_abstract.md").write_text("# Exported abstract\n", encoding="utf-8")
-
-    assert require_manuscript_dir(tmp_path) == exported
-
-    (canonical / "00_abstract.md").write_text("# Canonical abstract\n", encoding="utf-8")
-    assert require_manuscript_dir(tmp_path) == canonical
-
-
-def test_missing_manuscript_fixtures_fail_with_both_search_paths(tmp_path: Path) -> None:
-    with pytest.raises(FileNotFoundError, match="Required manuscript fixture 00_abstract.md") as exc:
-        require_manuscript_dir(tmp_path)
-    assert str(tmp_path / "manuscript") in str(exc.value)
-    assert str(tmp_path / "docs" / "manuscript") in str(exc.value)

@@ -11,10 +11,10 @@ accept any deviation whose `rationale` is empty.
 
 ## Demonstration deviations
 
-The review example supplies a deliberately divergent execution record. It
-names a `secondary_score` endpoint and a `linear_model` in place of the
-registered `permutation_test`, with a rationale for each departure. The review
-command compares this record with the frozen plan to build the ledger:
+To exercise the machinery, the demonstration executes a deliberately
+plan-divergent analysis: it adds a `secondary_score` endpoint and swaps the
+registered `permutation_test` for a `linear_model`, each accompanied by a
+rationale. The resulting ledger is:
 
 | Order | Kind | Target | Registered | Documented | Severity |
 | --- | --- | --- | --- | --- | --- |
@@ -25,10 +25,9 @@ command compares this record with the frozen plan to build the ledger:
 Because both departures are documented, the review packet remains valid: it
 reports `primary_score` as the only confirmatory outcome, `secondary_score` as
 exploratory, and an integrity score of `0.9` (a single `0.10` warning penalty
-against a perfect plan). An explicit entry with an empty rationale produces
-`deviation_without_rationale`. An undocumented outcome produces
-`unregistered_outcome`, and an undocumented model change produces an error with
-code `model_deviation`. These errors invalidate the packet. [@fig:deviation_timeline] plots this
+against a perfect plan). Had either deviation lacked a rationale, the same code
+would have raised a blocking `deviation_without_rationale` or `unregistered_outcome`
+error, and the packet would be invalid. [@fig:deviation_timeline] plots this
 register along the registered-to-executed axis.
 
 ![Preregistration-versus-executed deviation ledger timeline, rendered by `plot_deviation_timeline` from `build_deviation_ledger` and `deviation_timeline`. Each marker is a ledger row coloured by severity: the registered `primary_score` outcome is green (`ok`), while the added `secondary_score` endpoint and the `linear_model` substitution are amber (`warning`, documented deviations). No marker is red because every departure carries a rationale. An undocumented departure would appear in red and invalidate the review packet.](figures/deviation_timeline.png){#fig:deviation_timeline}
