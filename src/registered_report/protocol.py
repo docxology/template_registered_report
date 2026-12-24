@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import errno
 import hashlib
 import json
 import os
@@ -105,23 +106,8 @@ def persist_frozen_registration(path: Path, registration: dict[str, Any]) -> dic
     absolute = path.absolute()
     if ".." in absolute.parts:
         raise ValueError("Frozen registration path cannot contain parent traversal")
-    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-    # Strict ancestors need search permission only; keep the output parent readable.
-    ancestor_flags = getattr(os, "O_PATH", os.O_RDONLY) | os.O_DIRECTORY | os.O_NOFOLLOW
-    parent_parts = absolute.parent.parts[1:]
-    descriptors = [os.open(absolute.anchor, ancestor_flags if parent_parts else directory_flags)]
-    bindings: list[tuple[int, str, int]] = []
-    parent_fd = descriptors[0]
+    descriptors, bindings, parent_fd = _open_frozen_parent(absolute)
     try:
-        try:
-            for index, part in enumerate(parent_parts):
-                flags = directory_flags if index == len(parent_parts) - 1 else ancestor_flags
-                next_fd = os.open(part, flags, dir_fd=parent_fd)
-                bindings.append((parent_fd, part, next_fd))
-                descriptors.append(next_fd)
-                parent_fd = next_fd
-        except OSError as exc:
-            raise ValueError(_FROZEN_RECORD_REMEDIATION) from exc
         try:
             record_fd = os.open(
                 absolute.name,
@@ -144,6 +130,53 @@ def persist_frozen_registration(path: Path, registration: dict[str, Any]) -> dic
     finally:
         for descriptor in reversed(descriptors):
             os.close(descriptor)
+
+
+def _frozen_path_error(path: Path, exc: OSError) -> ValueError:
+    if exc.errno == errno.ELOOP or (exc.errno == errno.ENOTDIR and path.is_symlink()):
+        return ValueError(
+            "Frozen registration output path must not traverse symlinks at or below the selected "
+            f"output directory: {path}"
+        )
+    if exc.errno == errno.ENOTDIR:
+        return ValueError(f"Frozen registration output path component is not a directory: {path}")
+    if exc.errno == errno.ENOENT:
+        return ValueError(f"Frozen registration output directory does not exist: {path}")
+    if exc.errno in (errno.EACCES, errno.EPERM):
+        return ValueError(f"Permission denied while opening frozen registration output directory: {path}")
+    return ValueError(f"Cannot open frozen registration output directory {path}: {exc.strerror or exc}")
+
+
+def _open_frozen_parent(absolute: Path) -> tuple[list[int], list[tuple[int, str, int]], int]:
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    # Strict ancestors need search permission only; keep the output parent readable.
+    ancestor_flags = getattr(os, "O_PATH", os.O_RDONLY) | os.O_DIRECTORY | os.O_NOFOLLOW
+    # Resolve ancestors above the caller-selected output directory so platform
+    # links such as macOS /var -> /private/var are accepted, while the selected
+    # directory itself and everything below it stay no-follow.
+    selected = absolute.parent
+    canonical_parent = Path(os.path.realpath(selected.parent))
+    target = canonical_parent / selected.name
+    parent_parts = target.parts[1:]
+    descriptors: list[int] = []
+    bindings: list[tuple[int, str, int]] = []
+    current = Path(target.anchor)
+    try:
+        root_fd = os.open(target.anchor, ancestor_flags if parent_parts else directory_flags)
+        descriptors.append(root_fd)
+        parent_fd = root_fd
+        for index, part in enumerate(parent_parts):
+            current = current / part
+            flags = directory_flags if index == len(parent_parts) - 1 else ancestor_flags
+            next_fd = os.open(part, flags, dir_fd=parent_fd)
+            descriptors.append(next_fd)
+            bindings.append((parent_fd, part, next_fd))
+            parent_fd = next_fd
+    except OSError as exc:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+        raise _frozen_path_error(current, exc) from exc
+    return descriptors, bindings, parent_fd
 
 
 def _verify_frozen_record_binding(

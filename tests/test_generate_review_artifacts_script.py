@@ -281,7 +281,7 @@ def test_linked_output_ancestor_cannot_write_an_outside_registration(tmp_path: P
     refused = _run_review(registration, linked)
 
     assert refused.returncode == 2
-    assert "new versioned output directory" in refused.stderr
+    assert "symlinks at or below the selected output directory" in refused.stderr
     assert {item.name: item.read_bytes() for item in outside.iterdir()} == {sentinel.name: b"preserved outside content"}
 
 

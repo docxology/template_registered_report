@@ -21,6 +21,7 @@ from registered_report import (
     validate_registration,
 )
 from registered_report.protocol import _verify_frozen_record_binding, persist_frozen_registration
+from tests.manuscript_fixtures import require_manuscript_dir
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -238,6 +239,37 @@ def test_frozen_record_persistence_traverses_search_only_ancestors_without_follo
         ancestor.chmod(0o700)
 
 
+def test_symlinked_ancestor_above_selected_output_directory_is_allowed(tmp_path: Path) -> None:
+    target = tmp_path / "target"
+    reports = target / "reports"
+    reports.mkdir(parents=True)
+    linked = tmp_path / "linked"
+    linked.symlink_to(target, target_is_directory=True)
+
+    frozen = persist_frozen_registration(linked / "reports" / "frozen_registration.json", load_registration())
+
+    assert json.loads((reports / "frozen_registration.json").read_text(encoding="utf-8")) == frozen
+
+
+def test_symlinked_selected_output_directory_is_refused(tmp_path: Path) -> None:
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    linked = tmp_path / "linked-reports"
+    linked.symlink_to(outside, target_is_directory=True)
+
+    with pytest.raises(ValueError, match="symlinks at or below the selected output directory"):
+        persist_frozen_registration(linked / "frozen_registration.json", load_registration())
+
+    assert list(outside.iterdir()) == []
+
+
+def test_missing_output_directory_is_reported_as_missing(tmp_path: Path) -> None:
+    missing = tmp_path / "missing" / "frozen_registration.json"
+
+    with pytest.raises(ValueError, match="does not exist"):
+        persist_frozen_registration(missing, load_registration())
+
+
 def test_publication_receipt_requires_owner_authority_and_matching_payload() -> None:
     with pytest.raises(ValueError, match="owner authority"):
         build_publication_receipt({}, artifact_digest="a" * 64)
@@ -392,7 +424,7 @@ def test_sensitivity_table_prose_matches_registered_analyses() -> None:
     findings = validate_sensitivity_table(frozen, rows)
     assert findings == ()
 
-    text = (PROJECT_ROOT / "manuscript" / "04_results.md").read_text(encoding="utf-8")
+    text = (require_manuscript_dir(PROJECT_ROOT) / "04_results.md").read_text(encoding="utf-8")
     normalized = " ".join(text.split())
     for row in rows:
         assert str(row["name"]) in normalized
@@ -412,7 +444,7 @@ def test_deviation_ledger_prose_matches_live_ledger() -> None:
 
     ledger = build_deviation_ledger(frozen, executed, deviations)
     report = compare_analysis_to_registration(frozen, executed, deviations)
-    text = (PROJECT_ROOT / "manuscript" / "05_deviations.md").read_text(encoding="utf-8")
+    text = (require_manuscript_dir(PROJECT_ROOT) / "05_deviations.md").read_text(encoding="utf-8")
 
     assert f"{report.integrity_score:.1f}" in text
     assert f"{report.integrity_score:.1f}" == "0.9"

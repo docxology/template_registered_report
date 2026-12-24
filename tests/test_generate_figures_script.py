@@ -12,6 +12,7 @@ from typing import Any, cast
 
 import pytest
 from registered_report.figures import plot_permutation_result
+from tests.manuscript_fixtures import require_manuscript_dir
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = PROJECT_ROOT / "scripts" / "generate_figures.py"
@@ -59,8 +60,12 @@ def _load_script_module(script: Path = SCRIPT) -> ModuleType:
 def _copy_project_inputs(tmp_path: Path) -> tuple[Path, Path]:
     project = tmp_path / "project"
     shutil.copytree(PROJECT_ROOT / "data", project / "data")
-    shutil.copytree(PROJECT_ROOT / "manuscript", project / "manuscript")
+    shutil.copytree(require_manuscript_dir(PROJECT_ROOT), project / "docs" / "manuscript")
     return project, project / "data" / "example_registration.json"
+
+
+def _project_manuscript(project: Path) -> Path:
+    return project / "docs" / "manuscript"
 
 
 def test_generate_assets_writes_validator_compatible_registry(tmp_path: Path) -> None:
@@ -69,7 +74,7 @@ def test_generate_assets_writes_validator_compatible_registry(tmp_path: Path) ->
 
     written, summary = module.generate_assets(
         registration,
-        project / "manuscript" / "figures",
+        _project_manuscript(project) / "figures",
         project / "output" / "figures",
         project / "output" / "data",
     )
@@ -91,7 +96,7 @@ def test_generate_assets_writes_validator_compatible_registry(tmp_path: Path) ->
     assert f"p={summary['p_value']:.4f}" in permutation_alt
     ok, issues = _validate_registry(
         registry,
-        project / "manuscript",
+        _project_manuscript(project),
         require_accessibility=True,
     )
     assert ok, issues
@@ -163,7 +168,7 @@ def test_validator_rejects_deleted_registered_figure(tmp_path: Path) -> None:
     project, registration = _copy_project_inputs(tmp_path)
     module.generate_assets(
         registration,
-        project / "manuscript" / "figures",
+        _project_manuscript(project) / "figures",
         project / "output" / "figures",
         project / "output" / "data",
     )
@@ -171,7 +176,7 @@ def test_validator_rejects_deleted_registered_figure(tmp_path: Path) -> None:
 
     ok, issues = _validate_registry(
         project / "output" / "figures" / "figure_registry.json",
-        project / "manuscript",
+        _project_manuscript(project),
     )
 
     assert not ok
@@ -189,7 +194,7 @@ def test_default_generation_preserves_manuscript_sources_and_publishes_real_figu
 
     # The copied committed PNGs and registration are admitted input bytes. A
     # normal producer may publish actual current figures only under output/.
-    sources = [registration, *sorted((project / "manuscript").rglob("*"))]
+    sources = [registration, *sorted(_project_manuscript(project).rglob("*"))]
     sources = [path for path in sources if path.is_file()]
     before = {
         path.relative_to(project): (
@@ -233,7 +238,7 @@ def test_default_generation_preserves_manuscript_sources_and_publishes_real_figu
     for filename in ("hypothesis_map.png", "analysis_dag.png", "deviation_timeline.png", "permutation_result.png"):
         assert (output / "figures" / filename).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     registry = output / "figures" / "figure_registry.json"
-    ok, issues = _validate_registry(registry, project / "manuscript", require_accessibility=True)
+    ok, issues = _validate_registry(registry, _project_manuscript(project), require_accessibility=True)
     assert ok, issues
     assert len(json.loads(registry.read_text())["figures"]) == 4
     summary = json.loads((output / "data" / "demo_analysis.json").read_text())

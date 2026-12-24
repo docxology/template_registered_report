@@ -8,6 +8,8 @@ from typing import Any, cast
 
 from registered_report import freeze_registration, run_registered_analysis
 from registered_report.figures import (
+    FIGURE_REGISTRY_SCHEMA,
+    build_accessible_figure_specs,
     plot_analysis_dag,
     plot_deviation_timeline,
     plot_hypothesis_map,
@@ -74,3 +76,30 @@ class TestRenderAllFigures:
 
         for key, path in first.items():
             assert path.read_bytes() == second[key].read_bytes()
+
+
+class TestCommittedFigureRegistry:
+    """The tracked provenance registry must match the current figure specs."""
+
+    def test_registry_matches_accessible_specs_for_committed_analysis(self) -> None:
+        frozen = load_frozen()
+        summary = json.loads(
+            (PROJECT_ROOT / "output" / "data" / "demo_analysis.json").read_text(encoding="utf-8")
+        )
+        registry_path = PROJECT_ROOT / "output" / "figures" / "figure_registry.json"
+        payload = json.loads(registry_path.read_text(encoding="utf-8"))
+        specs = build_accessible_figure_specs(frozen, summary)
+
+        expected = [
+            {
+                "caption": spec.caption,
+                "filename": spec.filename,
+                "generated_by": spec.generated_by,
+                "label": spec.label,
+                "metadata": {"alt_text": spec.alt_text},
+            }
+            for spec in sorted(specs, key=lambda item: item.label)
+        ]
+
+        assert payload["schema_version"] == FIGURE_REGISTRY_SCHEMA
+        assert payload["figures"] == expected

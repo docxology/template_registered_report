@@ -6,7 +6,7 @@
       "generated_by": "registered_report.figures.plot_analysis_dag",
       "label": "fig:analysis_dag",
       "metadata": {
-        "alt_text": "Workflow boxes run from registration freeze to interpretation. A dashed line separates locked steps from post-results steps."
+        "alt_text": "6 ordered workflow boxes run from registration freeze through interpretation; a dashed results-revealed boundary separates 4 locked stages from the post-results stages."
       }
     },
     {
@@ -15,7 +15,7 @@
       "generated_by": "registered_report.figures.plot_deviation_timeline",
       "label": "fig:deviation_timeline",
       "metadata": {
-        "alt_text": "A timeline distinguishes registered steps, documented deviations, and undocumented deviations."
+        "alt_text": "A horizontal timeline contains 3 decision events: 1 registered, 2 documented deviation(s), and 0 undocumented deviation(s)."
       }
     },
     {
@@ -24,7 +24,7 @@
       "generated_by": "registered_report.figures.plot_hypothesis_map",
       "label": "fig:hypothesis_map",
       "metadata": {
-        "alt_text": "A four-column flow links each registered hypothesis to its outcome, measure, and planned analysis."
+        "alt_text": "A four-column mapping contains 1 registered hypothesis row(s) (H1), linking each claim to its outcome, measure, and planned analysis."
       }
     },
     {
@@ -33,7 +33,7 @@
       "generated_by": "registered_report.figures.plot_permutation_result",
       "label": "fig:permutation_result",
       "metadata": {
-        "alt_text": "A histogram shows the permutation null distribution, with lines marking the observed treatment-control difference and its negative."
+        "alt_text": "A histogram shows 2,000 seeded permutation differences; the observed treatment-control difference is 1.003, with two-sided p=0.0005, which crosses the registered alpha=0.050 threshold."
       }
     }
   ],

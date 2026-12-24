@@ -262,11 +262,29 @@ def run_registered_analysis(
     Returns:
         A mapping with the executed model, seed, alpha, sample sizes, the
         primary-outcome statistics, and a ``significant`` decision flag.
+
+    Raises:
+        ValueError: If the plan names an unsupported primary model or carries an
+            invalid seed or alpha.
     """
     plan = registration.get("analysis_plan", {})
-    seed = int(plan.get("seed", 0))
-    alpha = float(plan.get("alpha", 0.05))
+    if not isinstance(plan, dict):
+        raise ValueError("analysis_plan must be a mapping")
+    raw_seed = plan.get("seed", 0)
+    if isinstance(raw_seed, bool) or not isinstance(raw_seed, int):
+        raise ValueError("analysis_plan.seed must be an integer")
+    seed = raw_seed
+    raw_alpha = plan.get("alpha", 0.05)
+    if isinstance(raw_alpha, bool) or not isinstance(raw_alpha, (int, float)):
+        raise ValueError("analysis_plan.alpha must be a number between 0 and 1")
+    alpha = float(raw_alpha)
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("analysis_plan.alpha must be between 0 and 1")
     model = str(plan.get("primary_model", "permutation_test"))
+    if model != "permutation_test":
+        raise ValueError(
+            f"Unsupported primary_model {model!r}; only 'permutation_test' execution is implemented"
+        )
     dataset = generate_demo_dataset(seed=seed, n_per_group=n_per_group, effect=effect)
     result = run_permutation_test(dataset, seed=seed, n_permutations=n_permutations)
     outcomes = registration.get("outcomes", [])
