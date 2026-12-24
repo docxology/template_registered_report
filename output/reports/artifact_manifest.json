@@ -30,8 +30,8 @@
     {
       "contract_match": true,
       "path": "output/figures/figure_registry.json",
-      "sha256": "df527610c1499dfb4a97929034e91c6c0f473ff80e9b0b258189ef5813043ce4",
-      "size_bytes": 1075,
+      "sha256": "da4f369daf912a57bcae1fc8948e62f285d8227baf2b286190494b788c7eadb4",
+      "size_bytes": 1891,
       "stage_name": "standalone-output-scan",
       "stage_num": 0,
       "timestamp": ""

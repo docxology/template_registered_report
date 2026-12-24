@@ -26,8 +26,8 @@ standalone repository.
 2. Replace the [example registration](../data/example_registration.json).
    Record the registered-report stage, ethics-review status, and planned
    sensitivity analyses.
-3. Update the [manuscript config](manuscript/config.yaml) using the
-   [fork defaults](manuscript/config.yaml.example), along with the
+3. Update the [`docs/manuscript/config.yaml`](manuscript/config.yaml) using the
+   [`docs/manuscript/config.yaml.example`](manuscript/config.yaml.example), along with the
    [domain profile](../domain_profile.yaml) and [experiment plan](../experiment_plan.yaml).
 4. Adapt the [review producer](../scripts/generate_review_artifacts.py) to
    pass your executed outcomes, primary model, and recorded deviations to

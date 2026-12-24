@@ -22,6 +22,7 @@ from registered_report.demo_study import (
     run_permutation_test,
     run_registered_analysis,
 )
+from tests.manuscript_fixtures import require_manuscript_dir
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -126,6 +127,30 @@ class TestRegisteredAnalysis:
         assert summary["primary_outcome"] == "primary_score"
         assert summary["primary_model"] == "permutation_test"
 
+    def test_unsupported_primary_model_fails_loudly(self) -> None:
+        registration = load_registration()
+        registration["analysis_plan"]["primary_model"] = "linear_model"
+        frozen = freeze_registration(registration)
+
+        with pytest.raises(ValueError, match="Unsupported primary_model"):
+            run_registered_analysis(frozen)
+
+    @pytest.mark.parametrize("alpha", [0.0, 1.0, 1.5])
+    def test_out_of_range_alpha_is_rejected(self, alpha: float) -> None:
+        registration = load_registration()
+        registration["analysis_plan"]["alpha"] = alpha
+
+        with pytest.raises(ValueError, match="alpha"):
+            run_registered_analysis(registration)
+
+    @pytest.mark.parametrize("seed", ["20260709", None, True])
+    def test_non_integer_seed_is_rejected(self, seed: object) -> None:
+        registration = load_registration()
+        registration["analysis_plan"]["seed"] = seed
+
+        with pytest.raises(ValueError, match="seed"):
+            run_registered_analysis(registration)
+
 
 class TestDiagramData:
     """Cover the pure figure-data helpers used by the rendering script."""
@@ -205,12 +230,21 @@ class TestManuscriptProseMatchesLiveAnalysis:
         difference_str = f"{summary['observed_difference']:.3f}"
         n_permutations_str = str(summary["n_permutations"])
         n_extreme_str = str(summary["n_at_least_as_extreme"])
+        manuscript_dir = require_manuscript_dir(PROJECT_ROOT)
 
-        for relative_path, expected_tokens in {
-            "manuscript/00_abstract.md": (difference_str, p_value_str),
-            "manuscript/04_results.md": (p_value_str, difference_str, n_permutations_str, n_extreme_str),
-            "manuscript/06_discussion.md": (difference_str, p_value_str),
+        for filename, expected_tokens in {
+            "00_abstract.md": (difference_str, p_value_str),
+            "04_results.md": (p_value_str, difference_str, n_permutations_str, n_extreme_str),
+            "06_discussion.md": (difference_str, p_value_str),
         }.items():
-            text = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+            text = (manuscript_dir / filename).read_text(encoding="utf-8")
             for token in expected_tokens:
-                assert token in text, f"{relative_path} no longer quotes live value {token!r}"
+                assert token in text, f"{filename} no longer quotes live value {token!r}"
+
+    def test_missing_manuscript_fixture_names_the_standalone_location(self, tmp_path: Path) -> None:
+        with pytest.raises(FileNotFoundError) as excinfo:
+            require_manuscript_dir(tmp_path)
+
+        message = str(excinfo.value)
+        assert str(tmp_path / "docs" / "manuscript") in message
+        assert "00_abstract.md" in message

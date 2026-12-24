@@ -3,7 +3,7 @@
 ## Regenerate the evidence
 
 From the standalone project root, prepare the genuine
-[`research-project-template==5.2.0` SDK wheel and dev environment](../README.md#standalone-project-commands).
+[`research-project-template==5.3.0` SDK wheel and dev environment](../README.md#standalone-project-commands).
 Run the producers with that environment:
 
 ```sh
@@ -35,7 +35,7 @@ built with Pandoc 3.14.
 
 From a committed standalone checkout, create a detached copy inside the
 renderer. At the pinned revision, the renderer root provides the required
-SDK 5.2.0. The project's locked editable dependency resolves three levels
+SDK 5.3.0. The project's locked editable dependency resolves three levels
 up from the detached project's path. Regenerate the evidence using the
 project's Python 3.15 environment and run Template from its separate Python
 3.14 environment. The nesting here qualifies the render setup. The
