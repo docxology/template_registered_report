@@ -1,3 +1,7 @@
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-0-start-->
+```
+
 # Abstract {#sec:abstract}
 
 This document is a **template**, not an empirical study. It demonstrates the
@@ -21,11 +25,19 @@ reported alongside the confirmatory result. The purpose is to
 give forks a working, auditable skeleton in which planned analyses, frozen
 hypotheses, deviations, and post-run claims are separable and machine-checkable.
 
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-0-end-->
+```
+
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-1-start-->
+```
 
 # Introduction {#sec:introduction}
 
@@ -64,17 +76,26 @@ executed analysis ([Section @sec:results]), records deviations
 ([Section @sec:deviations]), and discusses scope and boundaries
 ([Section @sec:discussion]).
 
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-1-end-->
+```
+
 
 
 ---
 
 
 
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-2-start-->
+```
+
 # Preregistered hypotheses {#sec:hypotheses}
 
 The registration in `data/example_registration.json` declares its hypotheses,
 outcomes, exclusion rules, and analysis plan before any result is observed. It
-is frozen under a SHA-256 content hash (prefix `96a34a11d132`); the validator in
+is frozen under a SHA-256 content hash recorded in
+`output/reports/frozen_registration.json`; the validator in
 `registered_report.protocol.validate_registration` confirms the payload carries
 every required section with no structural findings.
 
@@ -104,11 +125,19 @@ No secondary outcome is preregistered. Any additional endpoint introduced during
 analysis is therefore exploratory and must be recorded in the deviation ledger
 ([Section @sec:deviations]) rather than presented as a confirmatory finding.
 
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-2-end-->
+```
+
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-3-start-->
+```
 
 # Methods and analysis plan {#sec:methods}
 
@@ -121,8 +150,12 @@ by two interpretation stages that run only after the deviation ledger is built.
 
 ## Frozen registration
 
-`freeze_registration` deep-copies the registration, strips any pre-existing
-hash, and stamps a canonical SHA-256 hash over the sorted-key JSON encoding.
+`freeze_registration` requires the declared current schema for a new draft,
+deep-copies its content, and stamps a canonical SHA-256 hash over the sorted-key
+JSON encoding. An already frozen record retains its original schema, content
+and hash after verification. `persist_frozen_registration` creates a new record
+exclusively, preserves an identical existing record, and refuses replacement
+of changed frozen intent or writes through symlinked paths.
 `validate_registration` then checks that `title`, `version`, `hypotheses`,
 `outcomes`, `exclusion_rules`, and `analysis_plan` are present; that each
 hypothesis has a unique `id` and a `claim`; that each outcome names a `measure`
@@ -145,7 +178,7 @@ The analysis plan is fixed before execution:
 
 ## Deterministic demonstration data
 
-Because this is a template, the "data collection" stage is a seeded synthetic
+Because this is a template, the “data collection” stage is a seeded synthetic
 generator (`generate_demo_dataset`), **not** a real study. It draws `n = 24`
 control observations from `Normal(0, 1)` and `n = 24` treatment observations
 from `Normal(0.8, 1)` using a single seeded generator, so the entire dataset is
@@ -159,11 +192,19 @@ Forks replace this generator with genuine data collection while keeping the same
 `run_registered_analysis` contract, so the confirmatory analysis remains bound to
 the frozen plan rather than to post-hoc choices.
 
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-3-end-->
+```
+
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-4-start-->
+```
 
 # Results {#sec:results}
 
@@ -227,11 +268,19 @@ findings list. The same row is carried verbatim into the review packet
 the sensitivity check is visible in source, tests, review packets, and this
 manuscript — never invented after results are known.
 
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-4-end-->
+```
+
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-5-start-->
+```
 
 # Deviation register {#sec:deviations}
 
@@ -244,12 +293,18 @@ unregistered element with no rationale). `compare_analysis_to_registration`
 downgrades a documented model change from `error` to `warning` and refuses to
 accept any deviation whose `rationale` is empty.
 
-## Demonstration deviations
+## Synthetic review inputs
 
-To exercise the machinery, the demonstration executes a deliberately
-plan-divergent analysis: it adds a `secondary_score` endpoint and swaps the
-registered `permutation_test` for a `linear_model`, each accompanied by a
-rationale. The resulting ledger is:
+The live demonstration executes the registered plan: it runs
+`run_registered_analysis` on `primary_score` with `permutation_test`, the only
+model implementation currently available. To exercise deviation reporting
+without claiming that a different model was executed,
+`scripts/generate_review_artifacts.py` supplies synthetic review inputs to the
+comparison helpers: it adds a `secondary_score` endpoint and substitutes a
+`linear_model` label, each accompanied by a rationale. These records are
+deliberately plan-divergent review/degradation fixtures, not output from
+`run_registered_analysis`; that function rejects every `primary_model` other
+than `permutation_test`. The resulting review ledger is:
 
 | Order | Kind | Target | Registered | Documented | Severity |
 | --- | --- | --- | --- | --- | --- |
@@ -269,17 +324,26 @@ register along the registered-to-executed axis.
 
 ## Reading the register
 
-The register is the mechanism that keeps [Section @sec:results] honest: the
-confirmatory claim is restricted to the registered `primary_score` outcome, and
-the exploratory `secondary_score` endpoint is visible, labelled, and excluded
-from confirmatory interpretation. Forks should extend this ledger — never edit
-the frozen registration — whenever the executed analysis must diverge from plan.
+The register limits the confirmatory claim in [Section @sec:results] to the
+registered `primary_score` outcome. It labels `secondary_score` as exploratory
+and excludes it from confirmatory interpretation.
+
+If the executed analysis diverges from the plan, extend the ledger and preserve
+the frozen registration.
+
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-5-end-->
+```
 
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-6-start-->
+```
 
 # Discussion {#sec:discussion}
 
@@ -297,7 +361,7 @@ property of the code path, not evidence about the world.
 
 ## Why the boundaries are enforced in code
 
-Prose conventions for "confirmatory versus exploratory" are easy to blur once
+Prose conventions for “confirmatory versus exploratory” are easy to blur once
 results are in view. Here the boundary is a function contract:
 `compare_analysis_to_registration` refuses unregistered outcomes without a
 documented deviation, `build_deviation_ledger` assigns a severity to every
@@ -312,7 +376,9 @@ that fail loudly rather than guidance that can be quietly ignored.
 - The demonstration uses a single hypothesis and a single confirmatory outcome;
   real registrations will declare several, and the same helpers scale to them.
 - A permutation test is used because it is exact, deterministic, and
-  dependency-free; forks may register any primary model by naming it in the plan.
+  dependency-free; `run_registered_analysis` currently implements only
+  `permutation_test` and raises `ValueError` for any other registered primary
+  model until that dispatch is added.
 - Ethics-review and registered-report-stage metadata in the fixture are
   synthetic (`status: exempt`, `authority: synthetic-fixture-review`) and must be
   replaced with real values before any submission.
@@ -327,23 +393,36 @@ generation. Keep confirmatory claims tied to registered outcomes, record every
 departure in the deviation ledger, and never let post-run result prose rewrite
 the preregistered intent.
 
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-6-end-->
+```
+
 
 
 ---
 
 
 
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-7-start-->
+```
+
 # References {#sec:references}
 
-The bibliography lives in [`manuscript/references.bib`](references.bib) and is
-read by Pandoc during PDF rendering. Every `[@key]` citation in the manuscript is
-resolved against that file, so the reference list below is generated from the
+The bibliography lives in [`docs/manuscript/references.bib`](references.bib) and
+is read by Pandoc during PDF rendering. Every `[@key]` citation in the manuscript
+is resolved against that file, so the reference list below is generated from the
 cited entries rather than maintained by hand.
 
-To validate that `references.bib` is syntactically clean and has the required
-fields per entry type, run from the repository root:
+The standalone checkout does not install the monorepo's `infrastructure`
+package, so it cannot run the citation validator directly. From the
+`docxology/template` monorepo root only, validate the bibliography with:
 
 ```bash
 uv run python -m infrastructure.reference.citation.cli validate \
-    projects/templates/template_registered_report/manuscript/references.bib --strict
+    projects/templates/template_registered_report/docs/manuscript/references.bib --strict
+```
+
+```{=html}
+<!--template-web-source-0f5a3431c57e1966e6ae390da36d695857a08f56822295d25e18b0d7090cdc9e-7-end-->
 ```
