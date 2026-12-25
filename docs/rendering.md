@@ -23,6 +23,10 @@ deviation inputs come from the demonstration. The
 [standalone fork guide](standalone.md) explains how to supply your own
 execution evidence.
 
+Runtime test receipts are written under `output/.pipeline/tests/` and are
+local, disposable evidence; the published snapshot does not ship a
+`test_results.json` or `test_results.md` copy under `output/reports/`.
+
 ## Set up the pinned renderer
 
 The manuscript uses the

@@ -261,14 +261,14 @@ def compare_analysis_to_registration(
     """Compare executed outcomes and models to a registered plan."""
     findings = list(validate_registration(registration))
     deviations = deviations or []
-    registered_outcomes = {str(outcome.get("name", "")) for outcome in registration.get("outcomes", [])}
+    registered_outcomes = _registered_outcomes(registration)
     executed_outcomes = set(str(name) for name in executed.get("outcomes", []))
     for outcome in sorted(executed_outcomes - registered_outcomes):
         if not _has_deviation(deviations, "outcome", outcome):
             findings.append(
                 RegistrationFinding("error", "unregistered_outcome", f"executed unregistered outcome: {outcome}")
             )
-    registered_model = str(registration.get("analysis_plan", {}).get("primary_model", ""))
+    registered_model = _registered_primary_model(registration)
     executed_model = str(executed.get("primary_model", ""))
     if registered_model and executed_model and registered_model != executed_model:
         severity = "warning" if _has_deviation(deviations, "model", executed_model) else "error"
@@ -312,7 +312,7 @@ def build_deviation_ledger(
                 severity="ok" if registered else ("warning" if documented else "error"),
             )
         )
-    registered_model = str(registration.get("analysis_plan", {}).get("primary_model", ""))
+    registered_model = _registered_primary_model(registration)
     executed_model = str(executed.get("primary_model", ""))
     if registered_model and executed_model:
         documented = _has_deviation(deviations, "model", executed_model)
@@ -354,7 +354,7 @@ def validate_sensitivity_table(
     if not rows:
         return (RegistrationFinding("warning", "missing_sensitivity_table", "sensitivity table is recommended"),)
     registered_targets = _registered_outcomes(registration) | {
-        str(registration.get("analysis_plan", {}).get("primary_model", ""))
+        _registered_primary_model(registration)
     }
     for row in rows:
         if not isinstance(row, dict):
@@ -524,4 +524,14 @@ def _deviation_rationale(deviations: list[dict[str, str]], kind: str, target: st
 
 
 def _registered_outcomes(registration: dict[str, Any]) -> set[str]:
-    return {str(outcome.get("name", "")) for outcome in registration.get("outcomes", []) if isinstance(outcome, dict)}
+    outcomes = registration.get("outcomes")
+    if not isinstance(outcomes, list):
+        return set()
+    return {str(outcome.get("name", "")) for outcome in outcomes if isinstance(outcome, dict)}
+
+
+def _registered_primary_model(registration: dict[str, Any]) -> str:
+    plan = registration.get("analysis_plan")
+    if not isinstance(plan, dict):
+        return ""
+    return str(plan.get("primary_model", ""))

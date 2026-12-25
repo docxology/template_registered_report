@@ -9,12 +9,18 @@ unregistered element with no rationale). `compare_analysis_to_registration`
 downgrades a documented model change from `error` to `warning` and refuses to
 accept any deviation whose `rationale` is empty.
 
-## Demonstration deviations
+## Synthetic review inputs
 
-To exercise the machinery, the demonstration executes a deliberately
-plan-divergent analysis: it adds a `secondary_score` endpoint and swaps the
-registered `permutation_test` for a `linear_model`, each accompanied by a
-rationale. The resulting ledger is:
+The live demonstration executes the registered plan: it runs
+`run_registered_analysis` on `primary_score` with `permutation_test`, the only
+model implementation currently available. To exercise deviation reporting
+without claiming that a different model was executed,
+`scripts/generate_review_artifacts.py` supplies synthetic review inputs to the
+comparison helpers: it adds a `secondary_score` endpoint and substitutes a
+`linear_model` label, each accompanied by a rationale. These records are
+deliberately plan-divergent review/degradation fixtures, not output from
+`run_registered_analysis`; that function rejects every `primary_model` other
+than `permutation_test`. The resulting review ledger is:
 
 | Order | Kind | Target | Registered | Documented | Severity |
 | --- | --- | --- | --- | --- | --- |

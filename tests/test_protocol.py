@@ -371,6 +371,35 @@ def test_registration_validation_reports_structural_gaps() -> None:
     assert "missing_primary_model" in codes
 
 
+@pytest.mark.parametrize(
+    ("field", "value", "expected_code"),
+    [
+        ("analysis_plan", None, "missing_primary_model"),
+        ("outcomes", "not-a-list", "missing_outcomes"),
+        ("outcomes", [{"name": "primary_score"}, "not-a-mapping"], "bad_outcome"),
+    ],
+)
+def test_malformed_registration_types_return_findings_without_crashing(
+    field: str, value: Any, expected_code: str
+) -> None:
+    registration = load_registration()
+    registration[field] = value
+    executed = {"outcomes": ["primary_score", "secondary_score"], "primary_model": "linear_model"}
+
+    report = compare_analysis_to_registration(registration, executed)
+    ledger = build_deviation_ledger(registration, executed)
+    sensitivity_findings = validate_sensitivity_table(
+        registration, [{"name": "check", "target": "primary_score", "model": "permutation_test", "decision": "robust"}]
+    )
+    packet = build_review_packet(registration, executed)
+
+    assert expected_code in {finding.code for finding in report.findings}
+    assert expected_code in {finding["code"] for finding in packet["findings"]}
+    assert packet["valid"] is False
+    assert ledger
+    assert all(finding.severity in {"error", "warning"} for finding in sensitivity_findings)
+
+
 def test_bad_hash_and_empty_deviation_are_caught() -> None:
     frozen = freeze_registration(load_registration())
     frozen["registration_hash"] = "bad"

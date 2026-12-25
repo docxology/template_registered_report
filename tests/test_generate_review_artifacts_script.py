@@ -150,6 +150,35 @@ def test_invalid_registration_returns_nonzero_and_preserves_diagnostics(tmp_path
     assert any(finding["severity"] == "error" for finding in report["findings"])
 
 
+@pytest.mark.parametrize(
+    ("field", "value", "expected_code"),
+    [
+        ("analysis_plan", None, "missing_primary_model"),
+        ("outcomes", "not-a-list", "missing_outcomes"),
+        ("outcomes", [{"name": "primary_score"}, "not-a-mapping"], "bad_outcome"),
+    ],
+)
+def test_malformed_registration_types_return_status_two_with_complete_diagnostics(
+    tmp_path: Path, field: str, value: object, expected_code: str
+) -> None:
+    registration = _copy_registration(tmp_path)
+    payload = json.loads(registration.read_text(encoding="utf-8"))
+    payload[field] = value
+    registration.write_text(json.dumps(payload), encoding="utf-8")
+    output_dir = tmp_path / "reports"
+
+    completed = _run_review(registration, output_dir)
+
+    assert completed.returncode == 2, completed.stderr
+    assert completed.stderr == ""
+    summary = json.loads(completed.stdout)
+    assert summary["valid"] is False
+    assert set(summary["outputs"]) == _EXPECTED_ARTIFACTS
+    assert {path.name for path in output_dir.iterdir()} == _EXPECTED_ARTIFACTS
+    packet = json.loads((output_dir / "registered_report_review_packet.json").read_text(encoding="utf-8"))
+    assert expected_code in {finding["code"] for finding in packet["findings"]}
+
+
 def _run_review(registration: Path, output_dir: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(SCRIPT), "--registration", str(registration), "--output-dir", str(output_dir)],

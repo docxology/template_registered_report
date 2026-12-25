@@ -34,7 +34,7 @@ registration intent changes.
 | --- | --- |
 | [`DemoDataset`, `generate_demo_dataset`, and `mean`](../../src/registered_report/demo_study.py) | Generate the seeded synthetic control and treatment samples and calculate a sample mean. |
 | [`PermutationResult`, `permutation_null_distribution`, `run_permutation_test`](../../src/registered_report/demo_study.py) | Compute the shuffled null distribution or return the two-sided label-permutation result with observed difference, group means, p-value, and extreme-shuffle count. |
-| [`run_registered_analysis`](../../src/registered_report/demo_study.py) | Return the first registered outcome, seed, alpha, model label, and executed synthetic statistics as JSON-compatible data. Computation uses the demonstration permutation method for every model label. |
+| [`run_registered_analysis`](../../src/registered_report/demo_study.py) | Return the first registered outcome, seed, alpha, model label, and executed synthetic statistics as JSON-compatible data. Only `permutation_test` is implemented; any other `analysis_plan.primary_model` raises `ValueError` instead of executing. |
 | [`HypothesisOutcomeEdge` and `hypothesis_outcome_map`](../../src/registered_report/demo_study.py) | Describe the hypothesis-to-outcome-to-model links for the hypothesis figure. |
 | [`AnalysisStage` and `analysis_plan_stages`](../../src/registered_report/demo_study.py) | Return the ordered analysis-plan stages used in the DAG figure. |
 | [`TimelineEvent` and `deviation_timeline`](../../src/registered_report/demo_study.py) | Describe the deviation events used in the timeline figure. |

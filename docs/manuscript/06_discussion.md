@@ -29,7 +29,9 @@ that fail loudly rather than guidance that can be quietly ignored.
 - The demonstration uses a single hypothesis and a single confirmatory outcome;
   real registrations will declare several, and the same helpers scale to them.
 - A permutation test is used because it is exact, deterministic, and
-  dependency-free; forks may register any primary model by naming it in the plan.
+  dependency-free; `run_registered_analysis` currently implements only
+  `permutation_test` and raises `ValueError` for any other registered primary
+  model until that dispatch is added.
 - Ethics-review and registered-report-stage metadata in the fixture are
   synthetic (`status: exempt`, `authority: synthetic-fixture-review`) and must be
   replaced with real values before any submission.
