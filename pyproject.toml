@@ -65,7 +65,7 @@ exclude_lines = [
 
 # Compatibility contract for this independent exemplar release.
 [tool.uv.sources]
-research-project-template = {path = "../../..", editable = true}
+research-project-template = { git = "https://github.com/docxology/template", tag = "v5.3.0" }
 
 [tool.template]
 platform_version = "5.3.0"
