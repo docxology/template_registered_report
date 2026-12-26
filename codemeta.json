@@ -14,7 +14,7 @@
     }
   ],
   "codeRepository": "https://github.com/docxology/template_registered_report",
-  "dateModified": "2026-07-10",
+  "dateModified": "2026-12-26",
   "identifier": "10.5281/zenodo.21298892",
   "keywords": [
     "registered report",
@@ -23,6 +23,7 @@
     "deviation ledger"
   ],
   "license": "https://spdx.org/licenses/CC-BY-4.0",
-  "name": "Registered Report Template: Preregistration, Deviations, and Claim Boundaries",
-  "version": "0.1.0"
+  "name": "template_registered_report",
+  "version": "0.2.0",
+  "description": "Preregistration and registered-report validation exemplar"
 }

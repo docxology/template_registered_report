@@ -124,3 +124,11 @@ Default CI builds this template's wheel and runs focused behavioral tests. Furth
 hardening can add preregistered intent preservation, deviation reporting and independent review. The complete suites and native/provider acceptance remain opt-in;
 see [functional CI and hardening](https://github.com/docxology/template/blob/main/docs/development/ci.md) for commands
 and the evidence each lane establishes.
+
+## License and citation
+
+Documentation and manuscript prose are released under CC BY 4.0; see
+[LICENSE](LICENSE). Cite this template using the metadata in
+[CITATION.cff](CITATION.cff). Tests and verification commands are listed in
+[docs/verification.md](docs/verification.md), and release history is in
+[CHANGELOG.md](CHANGELOG.md).

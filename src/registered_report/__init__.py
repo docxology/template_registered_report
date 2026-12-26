@@ -1,5 +1,7 @@
 """Registered-report validation helpers."""
 
+__version__ = "0.2.0"
+
 from registered_report.demo_study import (
     AnalysisStage,
     DemoDataset,

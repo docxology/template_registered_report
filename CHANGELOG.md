@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Fixed
 
 - Standalone `uv lock` / `uv sync --locked` now resolve
@@ -18,8 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- This changelog, recording the intended `0.2.0` work since the published
-  `0.1.0` release.
+- Docxology public-repository standard surfaces: `docs/`, `docs/manuscript/`,
+  `docs/api/`, `docs/guides/`, verification notes, citation metadata, tests/CI
+  baseline, and version alignment at `0.2.0`.
 
 ## [0.1.0] - 2026-07-10
 
