@@ -58,3 +58,11 @@ keep template-integrity checks green (per repo README).
 
 Publication-track exemplar: `docs/manuscript/` is complete and gate-guarded; this
 docs/ tree was added by the docs-audit pass of 2026-08-29.
+
+## Repository-standard documentation
+
+- [Documentation index](documentation-index.md) — complete index of documents under `docs/`.
+- [Repository standard](repository-standard.md) — the docxology public-repository standard followed here.
+- [Verification](verification.md) — exact reproducible verification commands and what they prove.
+- Guides: [getting started](guides/getting-started.md), [testing](guides/testing.md), [manuscript rendering](guides/manuscript-rendering.md), [versioning and releases](guides/versioning-and-releases.md).
+- [Manuscript](manuscript/README.md) · [API reference](api/README.md) · [Release notes v0.2.0](releases/v0.2.0.md)

@@ -30,3 +30,6 @@ render:
   engine: "pandoc"
   number_sections: true
   toc: true
+
+# Canonical ordered manuscript sections (docxology public-repository standard).
+files: ["00_abstract.md", "01_introduction.md", "02_hypotheses.md", "03_methods.md", "04_results.md", "05_deviations.md", "06_discussion.md", "99_references.md"]
