@@ -233,7 +233,7 @@ def run_permutation_test(
         observed_difference=round(observed, 6),
         control_mean=round(control_mean, 6),
         treatment_mean=round(treatment_mean, 6),
-        p_value=round(p_value, 6),
+        p_value=p_value,
         n_permutations=n_permutations,
         n_at_least_as_extreme=at_least_as_extreme,
     )
@@ -262,6 +262,8 @@ def run_registered_analysis(
     Returns:
         A mapping with the executed model, seed, alpha, sample sizes, the
         primary-outcome statistics, and a ``significant`` decision flag.
+        The summary reports the p-value to six decimal places. The decision
+        compares the unrounded add-one estimate strictly against alpha.
 
     Raises:
         ValueError: If the plan names an unsupported primary model or carries an
@@ -300,7 +302,7 @@ def run_registered_analysis(
         "observed_difference": result.observed_difference,
         "control_mean": result.control_mean,
         "treatment_mean": result.treatment_mean,
-        "p_value": result.p_value,
+        "p_value": round(result.p_value, 6),
         "n_permutations": result.n_permutations,
         "n_at_least_as_extreme": result.n_at_least_as_extreme,
         "significant": result.p_value < alpha,

@@ -127,6 +127,22 @@ def test_accessibility_specs_follow_alternate_analysis_summary() -> None:
     assert "2,000" not in alt
 
 
+def test_figure_replay_uses_the_unrounded_decision() -> None:
+    module = _load_script_module()
+    registration = json.loads((PROJECT_ROOT / "data" / "example_registration.json").read_text(encoding="utf-8"))
+    registration["analysis_plan"].update(seed=0, alpha=(0.003998 + 8 / 2001) / 2)
+    frozen = module.freeze_registration(registration)
+    summary = module.run_registered_analysis(frozen)
+
+    assert summary["p_value"] < summary["alpha"]
+    assert summary["significant"] is False
+    specs = module.build_accessible_figure_specs(frozen, summary)
+    alt = next(spec.alt_text for spec in specs if spec.label == "fig:permutation_result")
+    assert "does not cross" in alt
+    with pytest.raises(ValueError, match="seeded permutation replay: significant"):
+        module.build_accessible_figure_specs(frozen, {**summary, "significant": True})
+
+
 def test_accessibility_and_plot_fail_on_inconsistent_analysis_summary(tmp_path: Path) -> None:
     module = _load_script_module()
     registration = cast(

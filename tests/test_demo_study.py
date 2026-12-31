@@ -73,7 +73,7 @@ class TestPermutationTest:
         assert result.observed_difference > 0.0
         assert result.p_value < 0.05
         # Add-one correction keeps the p-value strictly positive.
-        assert result.p_value == round((result.n_at_least_as_extreme + 1) / 2001, 6)
+        assert result.p_value == (result.n_at_least_as_extreme + 1) / (result.n_permutations + 1)
         assert result.p_value > 0.0
 
     def test_null_effect_is_not_significant(self) -> None:
@@ -109,6 +109,24 @@ class TestRegisteredAnalysis:
         assert summary["significant"] is True
         assert summary["p_value"] < summary["alpha"]
         assert summary["outcomes"] == ["primary_score"]
+
+    @pytest.mark.parametrize(
+        ("seed", "extreme", "alpha", "significant"),
+        [
+            (0, 7, (0.003998 + 8 / 2001) / 2, False),
+            (0, 7, 8 / 2001, False),
+            (20260709, 0, (0.0005 + 1 / 2001) / 2, True),
+        ],
+    )
+    def test_decision_uses_unrounded_add_one_estimate(
+        self, seed: int, extreme: int, alpha: float, significant: bool
+    ) -> None:
+        summary = run_registered_analysis({"analysis_plan": {"seed": seed, "alpha": alpha}})
+
+        assert summary["n_at_least_as_extreme"] == extreme
+        assert summary["n_permutations"] == 2000
+        assert summary["p_value"] == round((extreme + 1) / 2001, 6)
+        assert summary["significant"] is significant
 
     def test_analysis_matches_the_committed_artifact(self) -> None:
         artifact_path = PROJECT_ROOT / "output" / "data" / "demo_analysis.json"
