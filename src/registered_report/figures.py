@@ -177,7 +177,7 @@ def _validated_permutation_result(summary: dict[str, Any]) -> PermutationResult:
         "observed_difference": result.observed_difference,
         "control_mean": result.control_mean,
         "treatment_mean": result.treatment_mean,
-        "p_value": result.p_value,
+        "p_value": round(result.p_value, 6),
         "n_permutations": result.n_permutations,
         "n_at_least_as_extreme": result.n_at_least_as_extreme,
         "significant": result.p_value < float(summary["alpha"]),

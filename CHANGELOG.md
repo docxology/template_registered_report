@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Compare the unrounded permutation p-value with the preregistered alpha in
+  both the analysis and figure replay. Keep six decimal places in the summary.
+
 ## [0.2.0] - 2026-12-26
 
 ### Fixed
