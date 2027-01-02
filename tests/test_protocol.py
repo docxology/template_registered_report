@@ -298,6 +298,73 @@ def test_registered_execution_scores_as_valid() -> None:
     assert report.findings == ()
 
 
+def test_empty_execution_mapping_is_rejected_before_scoring_adherence() -> None:
+    frozen = freeze_registration(load_registration())
+
+    report = compare_analysis_to_registration(frozen, {})
+    packet = build_review_packet(frozen, {})
+
+    codes = {finding.code for finding in report.findings}
+    assert report.valid is False
+    assert report.integrity_score < 1.0
+    assert "missing_executed_outcomes" in codes
+    assert "missing_executed_primary_model" in codes
+    assert all(finding.severity == "error" for finding in report.findings)
+    assert packet["valid"] is False
+    assert packet["integrity_score"] < 1.0
+    assert packet["review_score"] < 1.0
+    assert packet["confirmatory_outcomes"] == ()
+    assert packet["deviation_ledger"] == ()
+    packet_codes = {finding["code"] for finding in packet["findings"]}
+    assert "missing_executed_outcomes" in packet_codes
+    assert "missing_executed_primary_model" in packet_codes
+
+
+def test_complete_matching_execution_record_is_valid_in_adherence_and_packet() -> None:
+    frozen = freeze_registration(load_registration())
+    executed = {"outcomes": ["primary_score"], "primary_model": "permutation_test"}
+
+    report = compare_analysis_to_registration(frozen, executed)
+    packet = build_review_packet(frozen, executed)
+
+    assert report.valid is True
+    assert report.integrity_score == 1.0
+    assert report.findings == ()
+    assert packet["valid"] is True
+    assert packet["integrity_score"] == 1.0
+    assert packet["review_score"] == 1.0
+    assert packet["confirmatory_outcomes"] == ("primary_score",)
+    assert packet["exploratory_outcomes"] == ()
+    assert {finding["code"] for finding in packet["findings"]} == set()
+
+
+@pytest.mark.parametrize(
+    ("executed", "expected_code"),
+    [
+        ({"primary_model": "permutation_test"}, "missing_executed_outcomes"),
+        ({"outcomes": [], "primary_model": "permutation_test"}, "missing_executed_outcomes"),
+        ({"outcomes": "primary_score", "primary_model": "permutation_test"}, "bad_executed_outcomes"),
+        ({"outcomes": [""], "primary_model": "permutation_test"}, "bad_executed_outcomes"),
+        ({"outcomes": ["primary_score"]}, "missing_executed_primary_model"),
+        ({"outcomes": ["primary_score"], "primary_model": "   "}, "missing_executed_primary_model"),
+        ({"outcomes": ["primary_score"], "primary_model": 7}, "bad_executed_primary_model"),
+        ("not-a-mapping", "bad_executed_analysis"),
+    ],
+)
+def test_incomplete_execution_record_cannot_receive_valid_score(executed: Any, expected_code: str) -> None:
+    frozen = freeze_registration(load_registration())
+
+    report = compare_analysis_to_registration(frozen, executed)
+    packet = build_review_packet(frozen, executed)
+
+    assert report.valid is False
+    assert report.integrity_score < 1.0
+    assert expected_code in {finding.code for finding in report.findings}
+    assert packet["valid"] is False
+    assert packet["integrity_score"] < 1.0
+    assert expected_code in {finding["code"] for finding in packet["findings"]}
+
+
 def test_unregistered_outcome_and_model_change_require_deviation() -> None:
     frozen = freeze_registration(load_registration())
     executed = {"outcomes": ["primary_score", "secondary_score"], "primary_model": "linear_model"}
