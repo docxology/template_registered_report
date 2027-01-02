@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Detect outdated manuscript renders after changes to the configuration or bibliography.
 - Compare the unrounded permutation p-value with the preregistered alpha in
   both the analysis and figure replay. Keep six decimal places in the summary.
 

@@ -326,6 +326,19 @@ def check_render(root: Path, output_dir: Path | None = None) -> list[dict[str, s
         )
         return checks
     base = root / MANUSCRIPT_DIR
+    for key, filename in (("config", "config.yaml"), ("bibliography", "references.bib")):
+        path = base / filename
+        matches = path.is_file() and _sha256(path) == manifest.get(key)
+        checks.append(
+            _check(
+                f"manuscript.render.{key}",
+                "required",
+                matches,
+                f"{filename} matches manifest"
+                if matches
+                else f"{filename} does not match manifest (run --render again)",
+            )
+        )
     sources = manifest.get("sources") or {}
     stale = [
         name
