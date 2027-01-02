@@ -261,15 +261,16 @@ def compare_analysis_to_registration(
     """Compare executed outcomes and models to a registered plan."""
     findings = list(validate_registration(registration))
     deviations = deviations or []
+    _check_executed_analysis(executed, findings)
     registered_outcomes = _registered_outcomes(registration)
-    executed_outcomes = set(str(name) for name in executed.get("outcomes", []))
+    executed_outcomes = _executed_outcomes(executed)
     for outcome in sorted(executed_outcomes - registered_outcomes):
         if not _has_deviation(deviations, "outcome", outcome):
             findings.append(
                 RegistrationFinding("error", "unregistered_outcome", f"executed unregistered outcome: {outcome}")
             )
     registered_model = _registered_primary_model(registration)
-    executed_model = str(executed.get("primary_model", ""))
+    executed_model = _executed_primary_model(executed)
     if registered_model and executed_model and registered_model != executed_model:
         severity = "warning" if _has_deviation(deviations, "model", executed_model) else "error"
         findings.append(
@@ -298,7 +299,7 @@ def build_deviation_ledger(
     deviations = deviations or []
     rows: list[DeviationLedgerRow] = []
     registered_outcomes = _registered_outcomes(registration)
-    executed_outcomes = set(str(name) for name in executed.get("outcomes", []))
+    executed_outcomes = _executed_outcomes(executed)
     for outcome in sorted(executed_outcomes):
         documented = _has_deviation(deviations, "outcome", outcome)
         registered = outcome in registered_outcomes
@@ -313,7 +314,7 @@ def build_deviation_ledger(
             )
         )
     registered_model = _registered_primary_model(registration)
-    executed_model = str(executed.get("primary_model", ""))
+    executed_model = _executed_primary_model(executed)
     if registered_model and executed_model:
         documented = _has_deviation(deviations, "model", executed_model)
         rows.append(
@@ -399,7 +400,7 @@ def build_review_packet(
     warnings = [finding for finding in findings if finding.severity == "warning"]
     review_score = max(0.0, round(1.0 - len(errors) * 0.25 - len(warnings) * 0.10, 3))
     registered = _registered_outcomes(registration)
-    executed_outcomes = set(str(name) for name in executed.get("outcomes", []))
+    executed_outcomes = _executed_outcomes(executed)
     return {
         "schema_version": REGISTRATION_SCHEMA_VERSION,
         "title": str(registration.get("title", "")),
@@ -508,6 +509,60 @@ def _check_stage_metadata(registration: dict[str, Any], findings: list[Registrat
         return
     if ethics.get("status") not in _ETHICS_STATUSES:
         findings.append(RegistrationFinding("error", "bad_ethics_status", "ethics_review.status is unsupported"))
+
+
+def _check_executed_analysis(executed: dict[str, Any], findings: list[RegistrationFinding]) -> None:
+    if not isinstance(executed, dict):
+        findings.append(
+            RegistrationFinding("error", "bad_executed_analysis", "executed analysis must be a mapping")
+        )
+        return
+    outcomes = executed.get("outcomes")
+    if outcomes is None or (isinstance(outcomes, (list, tuple)) and not outcomes):
+        findings.append(
+            RegistrationFinding(
+                "error", "missing_executed_outcomes", "executed analysis must report at least one outcome"
+            )
+        )
+    elif not isinstance(outcomes, (list, tuple)) or not all(
+        isinstance(name, str) and name.strip() for name in outcomes
+    ):
+        findings.append(
+            RegistrationFinding(
+                "error", "bad_executed_outcomes", "executed outcomes must be a non-empty list of strings"
+            )
+        )
+    model = executed.get("primary_model")
+    if model is None or (isinstance(model, str) and not model.strip()):
+        findings.append(
+            RegistrationFinding(
+                "error", "missing_executed_primary_model", "executed analysis must report a primary_model"
+            )
+        )
+    elif not isinstance(model, str):
+        findings.append(
+            RegistrationFinding(
+                "error", "bad_executed_primary_model", "executed primary_model must be a non-empty string"
+            )
+        )
+
+
+def _executed_outcomes(executed: dict[str, Any]) -> set[str]:
+    if not isinstance(executed, dict):
+        return set()
+    outcomes = executed.get("outcomes")
+    if not isinstance(outcomes, (list, tuple, set, frozenset)):
+        return set()
+    return {str(name) for name in outcomes if str(name).strip()}
+
+
+def _executed_primary_model(executed: dict[str, Any]) -> str:
+    if not isinstance(executed, dict):
+        return ""
+    model = executed.get("primary_model")
+    if not isinstance(model, str) or not model.strip():
+        return ""
+    return model
 
 
 def _has_deviation(deviations: list[dict[str, str]], kind: str, target: str) -> bool:
